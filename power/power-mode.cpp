@@ -6,7 +6,9 @@
 #include <aidl/android/hardware/power/BnPower.h>
 #include <android-base/file.h>
 #include <android-base/logging.h>
+#include <fcntl.h>
 #include <sys/ioctl.h>
+#include <unistd.h>
 
 // defines from drivers/input/touchscreen/xiaomi/xiaomi_touch.h
 #define SET_CUR_VALUE 0
@@ -40,9 +42,17 @@ bool setDeviceSpecificMode(Mode type, bool enabled) {
     switch (type) {
         case Mode::DOUBLE_TAP_TO_WAKE: {
             int fd = open(TOUCH_DEV_PATH, O_RDWR);
+            if (fd < 0) {
+                PLOG(ERROR) << "Failed to open " << TOUCH_DEV_PATH;
+                return false;
+            }
             int arg[3] = {TOUCH_ID, Touch_Doubletap_Mode, enabled ? 1 : 0};
-            ioctl(fd, TOUCH_IOC_SETMODE, &arg);
+            int ret = ioctl(fd, TOUCH_IOC_SETMODE, &arg);
             close(fd);
+            if (ret < 0) {
+                PLOG(ERROR) << "Failed to set double-tap-to-wake mode";
+                return false;
+            }
             return true;
         }
         default:
