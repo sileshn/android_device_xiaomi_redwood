@@ -78,7 +78,7 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/etc/vintf/manifest/c2_manifest_vendor.xml': blob_fixup()
         .regex_replace('.*ozoaudio.*\n?', '')
         .regex_replace('.*dolby.*\n?', ''),
-    ('vendor/etc/camera/pureShot_parameter.xml', 'vendor/etc/camera/pureView_parameter.xml'): blob_fixup()
+    'vendor/etc/camera/pureView_parameter.xml': blob_fixup()
         .regex_replace(r'=(\d+)>', r'="\1">'),
     ('vendor/etc/media_codecs.xml', 'vendor/etc/media_codecs_lahaina.xml', 'vendor/etc/media_codecs_system_default.xml', 'vendor/etc/media_codecs_system_default_lahaina.xml', 'vendor/etc/media_codecs_system_default_yupik.xml'): blob_fixup()
         .regex_replace('.+media_codecs_(c2_audio|dolby_audio|google_audio|google_c2|google_telephony|vendor_audio).+\n', '')
