@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+import glob
 import os
 import subprocess
 
@@ -37,6 +38,8 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}_{partition}' if partition == 'vendor' else None
 
 def split_zip(ctx, file, file_path, *args, **kwargs):
+    for part in glob.glob(f'{file_path}.part*'):
+        os.remove(part)
     subprocess.run(['split', '--bytes=20M', '-d', file_path, f'{file_path}.part'], check=True)
 
 def add_to_gitignore(ctx, file, file_path, *args, **kwargs):
