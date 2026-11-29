@@ -1,0 +1,23 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+genrule {
+    name: "merge_MIUISoundRecorder",
+    srcs: ["MIUISoundRecorder.apk.part*"],
+    out: ["MIUISoundRecorder.apk"],
+    cmd: "cat $(in) > $(out)",
+}
+
+android_app_import {
+    name: "MIUISoundRecorder",
+    owner: "xiaomi",
+    apk: ":merge_MIUISoundRecorder",
+    certificate: "platform",
+    dex_preopt: {
+        enabled: false,
+    },
+    privileged: true,
+    overrides: ["Recorder"],
+}
