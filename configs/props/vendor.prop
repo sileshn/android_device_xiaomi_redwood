@@ -293,7 +293,6 @@ persist.vendor.qti.telephony.vt_cam_interface=2
 persist.vendor.vonr_setting_support=1
 ro.vendor.radio.5g=3
 ro.vendor.use_data_netmgrd=true
-telephony.lteOnCdmaDevice=1
 
 # Sensors
 persist.vendor.sensors.debug.hal=0
