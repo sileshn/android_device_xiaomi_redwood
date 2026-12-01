@@ -1,6 +1,14 @@
 # Dex2oat
 dalvik.vm.dex2oat64.enabled=true
 
+# Audio
+# Compress offload stalls with the screen off: the HAL reports a wrong
+# presentation position (~half speed, jumps), so Media3 players (Twelve)
+# sleep while the DSP drains and AudioFlinger drops the track on underrun.
+# Play through deep_buffer PCM instead. Must be a system prop: vendor.prop
+# can't set audio.offload.disable.
+audio.offload.disable=true
+
 # Camera
 ro.camerax.extensions.enabled=true
 
