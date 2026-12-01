@@ -124,7 +124,7 @@ on post-fs-data
     mkdir /mnt/vendor/persist/goodix 0770 system system
     mkdir /data/vendor/fpdump 0770 system system
     mkdir /data/vendor/fpdump/gf_data 0770 system system
-	
+
     # Create ultrasound directory
     mkdir /data/vendor/audio/ultrasound 0770 audioserver audio
 
@@ -176,7 +176,7 @@ on boot
     chown system system /dev/stune/top-app/cgroup.procs
     chmod 0664 /dev/stune/background/cgroup.procs
     chmod 0664 /dev/stune/top-app/cgroup.procs
-	
+
     # default country code
     setprop ro.boot.wificountrycode 00
 
