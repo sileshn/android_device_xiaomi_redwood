@@ -151,6 +151,10 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/lib64/hw/com.qti.chi.override.so' : blob_fixup()
         .add_needed('libprocessgroup_shim.so')
         .binary_regex_replace(b'/system/lib64/libion.so', b'/vendor/lib64/libion.so'),
+    # Skip the GPU colour lookup used by AI scene segmentation. Building its
+    # OpenCL program fails on redwood and aborts the camera HAL.
+    'vendor/lib64/libmibokeh_855.so': blob_fixup()
+        .sig_replace('69 82 58 39 88 C2 40 B9 89 00 00 35 69 46 46 B9', 'F6 FF FF 17'),
     'vendor/lib64/libmialgo_rfs.so': blob_fixup()
         .clear_symbol_version('remote_handle64_close')
         .clear_symbol_version('remote_handle64_invoke')
