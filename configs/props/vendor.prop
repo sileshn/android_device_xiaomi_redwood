@@ -154,10 +154,7 @@ vendor.bluetooth.soc=hastings
 
 # Camera
 camera.disable_zsl_mode=true
-persist.vendor.camera.logLevel=0
-persist.vendor.camera.logInfoMask=false
 persist.vendor.camera.perflock.enable=0
-persist.vendor.perf.enable_logger=false
 persist.vendor.camera.sensor=0
 vendor.camera.aux.packagelist=com.android.camera,org.lineageos.aperture,com.snapchat.android
 
@@ -271,11 +268,6 @@ persist.vendor.radio.manual_nw_rej_ct=1
 persist.vendor.radio.procedure_bytes=SKIP
 persist.vendor.radio.rat_on=combine
 persist.vendor.radio.sib16_support=1
-persist.vendor.radio.adb_log_on=0
-persist.vendor.radio.aplog_mask=0
-persist.vendor.radio.snapshot_enabled=0
-persist.vendor.radio.snapshot_timer=0
-persist.vendor.sys.modem.diag=0
 persist.vendor.ssr.enable_ramdumps=0
 persist.vendor.qti.telephony.vt_cam_interface=2
 persist.vendor.vonr_setting_support=1
@@ -283,7 +275,6 @@ ro.vendor.radio.5g=3
 ro.vendor.use_data_netmgrd=true
 
 # Sensors
-persist.vendor.sensors.debug.hal=0
 persist.vendor.sensors.allow_non_default_discovery=true
 persist.vendor.sensors.enable.mag_filter=true
 persist.vendor.sensors.on_change_sample_period=true
@@ -312,8 +303,6 @@ vendor.usb.use_gadget_hal=1
 ro.virtual_ab.compression.threads=true
 
 # Wifi
-persist.vendor.wifi.debug_level=0
-persist.vendor.wifi.log_level=0
 wifi.aware.interface=wifi-aware0
 
 # Adreno: drop the driver's per-process info banners (version dumps, shader
