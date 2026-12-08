@@ -653,4 +653,7 @@
     <!-- Whether WM DisplayContent supports high performance transitions
          (lower-end devices may want to disable) -->
     <bool name="config_deviceSupportsHighPerfTransitions">false</bool>
+
+    <!-- Allow more cached apps in the background -->
+    <integer name="config_customizedMaxCachedProcesses">64</integer>
 </resources>

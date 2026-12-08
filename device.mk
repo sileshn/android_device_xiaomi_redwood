@@ -323,7 +323,6 @@ PRODUCT_PACKAGES += \
     SettingsProviderOverlayRedwoodCN \
     SettingsProviderOverlayRedwoodGL \
     SettingsProviderOverlayRedwoodIN \
-    SimpleDeviceConfigOverlayRedwood \
     SystemUIOverlayRedwood \
     WifiOverlayRedwood \
     WifiOverlayRedwoodCN \
