@@ -119,7 +119,6 @@ BOARD_KERNEL_CMDLINE += \
     ip6table_raw.raw_before_defrag=1 \
     kpti=off \
     loop.max_part=7 \
-    msm_rtb.filter=0x237 \
     pcie_ports=compat \
     service_locator.enable=1 \
     swiotlb=noforce
