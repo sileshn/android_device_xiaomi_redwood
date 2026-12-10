@@ -102,7 +102,7 @@ function configure_memory_parameters() {
 
         # Disable wsf  beacause we are using efk.
         # wsf Range : 1..1000. So set to bare minimum value 1.
-	if [ "$ProductName" == "redwood" ]; then
+	if [ "$devicename" == "redwood" ]; then
 		echo 60 > /proc/sys/vm/watermark_scale_factor
 	else
 		echo 1 > /proc/sys/vm/watermark_scale_factor
