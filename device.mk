@@ -143,6 +143,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     hardware/qcom-caf/sm8350/display/config/snapdragon_color_libs_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/snapdragon_color_libs_config.xml
 
+# Dolby
+PRODUCT_PACKAGES += \
+    XiaomiDolby
+
+TARGET_EXCLUDES_AUDIOFX := true
+
 # Dex to make OTA go faster
 PRODUCT_VENDOR_PROPERTIES += \
     dalvik.vm.boot-dex2oat-cpu-set=1,2,3,4,5,6,7 \
