@@ -207,7 +207,10 @@ class DolbySettingsFragment : PreferenceFragment(),
         val entries = context.resources.getStringArray(R.array.dolby_profile_entries)
         val values = context.resources.getStringArray(R.array.dolby_profile_values)
         entries.zip(values).forEach { (title, value) ->
-            SelectorWithWidgetPreference(context).apply {
+            // Use the preference screen's themed context: SelectorWithWidgetPreference
+            // applies its expressive theme overlay to the context it is given, and the
+            // rows are inflated with this one.
+            SelectorWithWidgetPreference(preferenceManager.context).apply {
                 key = "dolby_profile_$value"
                 setTitle(title)
                 isPersistent = false
