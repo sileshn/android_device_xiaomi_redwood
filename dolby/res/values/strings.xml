@@ -18,23 +18,16 @@
     <string name="dolby_max">Max</string>
     <string name="dolby_unknown">Unknown</string>
     <string name="dolby_on_with_profile">On (%1$s)</string>
-    <string name="dolby_intro">Immersive, tuned sound for the speakers and headphones. Settings are saved separately for each profile.</string>
     <string name="dolby_category_profile">Profile</string>
-    <string name="dolby_category_eq">Equalizer</string>
-    <string name="dolby_category_enhancements">Enhancements</string>
+    <string name="dolby_category_sound">Sound</string>
     <string name="dolby_category_spatial">Spatial audio</string>
     <string name="dolby_bass_enhancer">Bass enhancer</string>
-    <string name="dolby_bass_enhancer_summary">Add depth to low frequencies</string>
     <string name="dolby_dialogue_enhancer">Dialogue enhancer</string>
     <string name="dolby_spk_virtualizer">Speaker virtualization</string>
-    <string name="dolby_spk_virtualizer_summary">Widen the sound from the built-in speakers</string>
     <string name="dolby_hp_virtualizer">Headphone virtualization</string>
     <string name="dolby_stereo_widening">Stereo widening</string>
     <string name="dolby_volume_leveler">Volume leveler</string>
-    <string name="dolby_volume_leveler_summary">Keep loudness consistent across tracks and apps</string>
-    <string name="dolby_connect_headphones">Connect headphones</string>
     <string name="dolby_reset_profile">Reset to defaults</string>
-    <string name="dolby_reset_profile_summary">Restore the default settings of the current profile</string>
     <string name="dolby_reset_profile_toast">Reset settings for the %1$s profile</string>
 
     <!-- Dolby profiles -->

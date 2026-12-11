@@ -38,7 +38,6 @@ import co.aospa.dolby.xiaomi.DolbyConstants.Companion.dlog
 import co.aospa.dolby.xiaomi.DolbyController
 import co.aospa.dolby.xiaomi.R
 import com.android.settingslib.widget.MainSwitchPreference
-import com.android.settingslib.widget.SelectorWithWidgetPreference
 
 class DolbySettingsFragment : PreferenceFragment(),
     OnPreferenceChangeListener, OnCheckedChangeListener {
@@ -46,10 +45,9 @@ class DolbySettingsFragment : PreferenceFragment(),
     private val switchBar by lazy {
         findPreference<MainSwitchPreference>(PREF_ENABLE)!!
     }
-    private val profileCategory by lazy {
-        findPreference<PreferenceCategory>("dolby_category_profile")!!
+    private val profilePref by lazy {
+        findPreference<DolbyProfilePreference>("dolby_profile_chips")!!
     }
-    private val profileSelectors = mutableListOf<SelectorWithWidgetPreference>()
     private val presetPref by lazy {
         findPreference<Preference>(PREF_PRESET)!!
     }
@@ -122,7 +120,7 @@ class DolbySettingsFragment : PreferenceFragment(),
         switchBar.addOnSwitchChangeListener(this)
         switchBar.setChecked(dsOn)
 
-        addProfileSelectors()
+        profilePref.onProfileSelected = { setProfile(it) }
         hpVirtPref.onPreferenceChangeListener = this
         spkVirtPref.onPreferenceChangeListener = this
         stereoPref?.onPreferenceChangeListener = this
@@ -203,25 +201,6 @@ class DolbySettingsFragment : PreferenceFragment(),
         updateProfileSpecificPrefs()
     }
 
-    private fun addProfileSelectors() {
-        val entries = context.resources.getStringArray(R.array.dolby_profile_entries)
-        val values = context.resources.getStringArray(R.array.dolby_profile_values)
-        entries.zip(values).forEach { (title, value) ->
-            // Use the preference screen's themed context: SelectorWithWidgetPreference
-            // applies its expressive theme overlay to the context it is given, and the
-            // rows are inflated with this one.
-            SelectorWithWidgetPreference(preferenceManager.context).apply {
-                key = "dolby_profile_$value"
-                setTitle(title)
-                isPersistent = false
-                setOnClickListener { setProfile(value.toInt()) }
-            }.also {
-                profileCategory.addPreference(it)
-                profileSelectors.add(it)
-            }
-        }
-    }
-
     private fun setProfile(profile: Int) {
         dlog(TAG, "setProfile($profile)")
         if (profile == dolbyController.profile) return
@@ -241,7 +220,6 @@ class DolbySettingsFragment : PreferenceFragment(),
 
     private fun updateProfileSpecificPrefs() {
         val unknownRes = context.getString(R.string.dolby_unknown)
-        val headphoneRes = context.getString(R.string.dolby_connect_headphones)
         val dsOn = dolbyController.dsOn
         val currentProfile = dolbyController.profile
 
@@ -250,10 +228,13 @@ class DolbySettingsFragment : PreferenceFragment(),
                     + " isOnSpeaker=$isOnSpeaker"
         )
 
-        profileSelectors.forEach {
-            it.setEnabled(dsOn)
-            it.setChecked(it.key == "dolby_profile_$currentProfile")
-        }
+        profilePref.setEnabled(dsOn)
+        profilePref.profile = currentProfile
+
+        // Only show the spatial audio options for the current output
+        spkVirtPref.isVisible = isOnSpeaker
+        hpVirtPref.isVisible = !isOnSpeaker
+        stereoPref?.isVisible = !isOnSpeaker
 
         val enable = dsOn && (currentProfile != -1)
         presetPref.setEnabled(enable)
@@ -262,8 +243,8 @@ class DolbySettingsFragment : PreferenceFragment(),
         dialoguePref.setEnabled(enable)
         volumePref.setEnabled(enable)
         resetPref.setEnabled(enable)
-        hpVirtPref.setEnabled(enable && !isOnSpeaker)
-        stereoPref?.setEnabled(enable && !isOnSpeaker)
+        hpVirtPref.setEnabled(enable)
+        stereoPref?.setEnabled(enable)
         bassPref.setEnabled(enable)
 
         if (!enable) return
@@ -296,12 +277,8 @@ class DolbySettingsFragment : PreferenceFragment(),
         volumePref.setChecked(dolbyController.getVolumeLevelerEnabled(currentProfile))
         bassPref.setChecked(dolbyController.getBassEnhancerEnabled(currentProfile))
 
-        // below prefs are not enabled on loudspeaker
-        if (isOnSpeaker) {
-            stereoPref?.summary = headphoneRes
-            hpVirtPref.summary = headphoneRes
-            return
-        }
+        // below prefs are hidden on loudspeaker
+        if (isOnSpeaker) return
 
         val swValue = dolbyController.getStereoWideningAmount(currentProfile).toString()
         stereoPref?.apply {
@@ -314,10 +291,7 @@ class DolbySettingsFragment : PreferenceFragment(),
             }
         }
 
-        hpVirtPref.apply {
-            setChecked(dolbyController.getHeadphoneVirtEnabled(currentProfile))
-            summary = null
-        }
+        hpVirtPref.setChecked(dolbyController.getHeadphoneVirtEnabled(currentProfile))
     }
 
     companion object {

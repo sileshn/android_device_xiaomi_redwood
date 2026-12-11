@@ -7,23 +7,23 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/dolby_title">
 
-    <com.android.settingslib.widget.TopIntroPreference
-        android:key="dolby_intro"
-        android:title="@string/dolby_intro" />
-
     <com.android.settingslib.widget.MainSwitchPreference
         android:defaultValue="true"
         android:key="dolby_enable"
         android:title="@string/dolby_enable" />
 
-    <!-- Filled with one radio button per profile at runtime -->
     <PreferenceCategory
         android:key="dolby_category_profile"
-        android:title="@string/dolby_category_profile" />
+        android:title="@string/dolby_category_profile">
+
+        <co.aospa.dolby.xiaomi.preference.DolbyProfilePreference
+            android:key="dolby_profile_chips" />
+
+    </PreferenceCategory>
 
     <PreferenceCategory
-        android:key="dolby_category_eq"
-        android:title="@string/dolby_category_eq">
+        android:key="dolby_category_sound"
+        android:title="@string/dolby_category_sound">
 
         <Preference
             android:key="dolby_preset"
@@ -42,12 +42,6 @@
             android:title="@string/dolby_ieq"
             android:icon="@drawable/ic_dolby_ieq" />
 
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="dolby_category_enhancements"
-        android:title="@string/dolby_category_enhancements">
-
         <ListPreference
             android:key="dolby_dialogue"
             android:entries="@array/dolby_dialogue_entries"
@@ -58,17 +52,16 @@
         <SwitchPreferenceCompat
             android:key="dolby_bass"
             android:title="@string/dolby_bass_enhancer"
-            android:summary="@string/dolby_bass_enhancer_summary"
             android:icon="@drawable/ic_dolby_bass" />
 
         <SwitchPreferenceCompat
             android:key="dolby_volume"
             android:title="@string/dolby_volume_leveler"
-            android:summary="@string/dolby_volume_leveler_summary"
             android:icon="@drawable/ic_dolby_volume" />
 
     </PreferenceCategory>
 
+    <!-- Only the rows for the current output (speaker or headphones) are shown -->
     <PreferenceCategory
         android:key="dolby_category_spatial"
         android:title="@string/dolby_category_spatial">
@@ -76,7 +69,6 @@
         <SwitchPreferenceCompat
             android:key="dolby_spk_virtualizer"
             android:title="@string/dolby_spk_virtualizer"
-            android:summary="@string/dolby_spk_virtualizer_summary"
             android:icon="@drawable/ic_dolby_speaker" />
 
         <SwitchPreferenceCompat
@@ -94,15 +86,9 @@
 
     </PreferenceCategory>
 
-    <PreferenceCategory
-        android:key="dolby_category_reset">
-
-        <Preference
-            android:key="dolby_reset"
-            android:title="@string/dolby_reset_profile"
-            android:summary="@string/dolby_reset_profile_summary"
-            android:icon="@drawable/reset_settings_24px" />
-
-    </PreferenceCategory>
+    <Preference
+        android:key="dolby_reset"
+        android:title="@string/dolby_reset_profile"
+        android:icon="@drawable/reset_settings_24px" />
 
 </PreferenceScreen>
