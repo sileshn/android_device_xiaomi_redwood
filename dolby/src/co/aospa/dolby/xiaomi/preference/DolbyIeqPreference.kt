@@ -27,17 +27,22 @@ class DolbyIeqPreference(
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
-        val iconView = holder.findViewById(R.id.ieq_icon)!! as ImageView
-        val icon = AppCompatResources.getDrawable(context, getIeqIconResId())
-        iconView.setImageDrawable(icon)
+        val iconView = holder.findViewById(R.id.ieq_icon) as? ImageView ?: return
+        // The DAP may report a preset we don't know about (or none at all),
+        // in which case there is no icon to show.
+        val iconResId = getIeqIconResId()
+        iconView.setImageDrawable(
+            iconResId?.let { AppCompatResources.getDrawable(context, it) }
+        )
+        iconView.visibility = if (iconResId != null) View.VISIBLE else View.GONE
     }
 
-    private fun getIeqIconResId(): Int =
+    private fun getIeqIconResId(): Int? =
         when (findIndexOfValue(value)) {
             0 -> R.drawable.ic_ieq_off
             1 -> R.drawable.ic_ieq_balanced
             2 -> R.drawable.ic_ieq_warm
             3 -> R.drawable.ic_ieq_detailed
-            else -> 0 // should never hit this!
+            else -> null
         }
 }
