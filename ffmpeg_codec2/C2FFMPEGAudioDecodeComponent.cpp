@@ -108,11 +108,50 @@ c2_status_t Ac3CodecHelper::onOpened(AVCodecContext* mCtx) {
     return C2_OK;
 }
 
+struct AlacCodecHelper : public CodecHelper {
+    c2_status_t onOpen(AVCodecContext* mCtx);
+};
+
+// Android hands over the bare 24 byte ALACSpecificConfig ("magic cookie") as
+// codec config, while FFmpeg's ALAC decoder wants the whole 36 byte 'alac'
+// atom (size, type and version/flags first) and refuses to open otherwise.
+c2_status_t AlacCodecHelper::onOpen(AVCodecContext* mCtx) {
+    static constexpr int kCookieSize = 24;
+    static constexpr int kAtomHeaderSize = 12;
+
+    if (mCtx->extradata_size != kCookieSize) {
+        return C2_OK;
+    }
+
+    const int size = kAtomHeaderSize + kCookieSize;
+    uint8_t* extradata = (uint8_t *) malloc(size + AV_INPUT_BUFFER_PADDING_SIZE);
+    if (!extradata) {
+        ALOGE("AlacCodecHelper::onOpen: failed to alloc extradata memory.");
+        return C2_NO_MEMORY;
+    }
+
+    const uint8_t header[kAtomHeaderSize] = {
+        0, 0, 0, static_cast<uint8_t>(size), 'a', 'l', 'a', 'c', 0, 0, 0, 0,
+    };
+    memcpy(extradata, header, kAtomHeaderSize);
+    memcpy(extradata + kAtomHeaderSize, mCtx->extradata, kCookieSize);
+    memset(extradata + size, 0, AV_INPUT_BUFFER_PADDING_SIZE);
+
+    free(mCtx->extradata);
+    mCtx->extradata = extradata;
+    mCtx->extradata_size = size;
+    ALOGD("AlacCodecHelper::onOpen: wrapped magic cookie in an alac atom");
+
+    return C2_OK;
+}
+
 CodecHelper* createCodecHelper(enum AVCodecID codec_id) {
     switch (codec_id) {
         case AV_CODEC_ID_AC3:
         case AV_CODEC_ID_EAC3:
             return new Ac3CodecHelper();
+        case AV_CODEC_ID_ALAC:
+            return new AlacCodecHelper();
         default:
             return new CodecHelper();
     }
