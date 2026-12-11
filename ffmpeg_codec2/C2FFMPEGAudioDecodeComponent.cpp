@@ -16,6 +16,7 @@
 
 #define LOG_TAG "C2FFMPEGAudioDecodeComponent"
 #include <android-base/stringprintf.h>
+#include <vector>
 #include <log/log.h>
 
 #include <SimpleC2Interface.h>
@@ -312,7 +313,7 @@ c2_status_t C2FFMPEGAudioDecodeComponent::receiveFrame(bool* hasFrame) {
     return C2_OK;
 }
 
-c2_status_t C2FFMPEGAudioDecodeComponent::getOutputBuffer(C2WriteView* outBuffer) {
+c2_status_t C2FFMPEGAudioDecodeComponent::getOutputBuffer(uint8_t* outData) {
     if (! mSwrCtx ||
         mSwrCtx->in_sample_fmt != mFrame->format ||
         mSwrCtx->in_sample_rate != mFrame->sample_rate ||
@@ -347,7 +348,7 @@ c2_status_t C2FFMPEGAudioDecodeComponent::getOutputBuffer(C2WriteView* outBuffer
               mTargetSampleRate, mTargetChannels, av_get_sample_fmt_name(mTargetSampleFormat));
     }
 
-    uint8_t* out[1] = { outBuffer->data() };
+    uint8_t* out[1] = { outData };
     int ret = swr_convert(mSwrCtx, out, mFrame->nb_samples, (const uint8_t**)mFrame->extended_data, mFrame->nb_samples);
 
     if (ret < 0) {
@@ -360,7 +361,7 @@ c2_status_t C2FFMPEGAudioDecodeComponent::getOutputBuffer(C2WriteView* outBuffer
 #if DEBUG_FRAMES
     ALOGD("getOutputBuffer: audio converted - sr=%d, ch=%d, fmt=%s, #=%d => sr=%d, ch=%d, fmt=%s, #=%d(%d)",
           mFrame->sample_rate, mFrame->ch_layout.nb_channels, av_get_sample_fmt_name((enum AVSampleFormat)mFrame->format), mFrame->nb_samples,
-          mTargetSampleRate, mTargetChannels, av_get_sample_fmt_name(mTargetSampleFormat), mFrame->nb_samples, outBuffer->capacity());
+          mTargetSampleRate, mTargetChannels, av_get_sample_fmt_name(mTargetSampleFormat), mFrame->nb_samples, 0);
 #endif
 
     return C2_OK;
@@ -475,6 +476,13 @@ void C2FFMPEGAudioDecodeComponent::process(
             return;
         }
 
+        // A single packet can decode to several frames (e.g. Matroska packs
+        // multiple TrueHD access units into one block). Drain every frame and
+        // return them in one output buffer: leaving frames in the decoder makes
+        // the next avcodec_send_packet() fail with EAGAIN and drops that packet.
+        std::vector<uint8_t> pcm;
+        bool haveTimestamp = false;
+
         while (true) {
             hasFrame = false;
             err = receiveFrame(&hasFrame);
@@ -493,12 +501,6 @@ void C2FFMPEGAudioDecodeComponent::process(
                   mFrame->sample_rate, mFrame->ch_layout.nb_channels, av_get_sample_fmt_name((enum AVSampleFormat)mFrame->format),
                   mFrame->nb_samples);
 #endif
-            // Always target the sample format on output port. Even if we can trigger a config update
-            // for the sample format, Android does not support planar formats, so if the codec uses
-            // such format (e.g. AC3), conversion is needed. Technically we can limit the conversion to
-            // planer->packed, but that means Android would also do its own conversion to the wanted
-            // format on output port. To avoid double conversion, target directly the wanted format.
-
             bool needConfigUpdate = (mFrame->sample_rate != mTargetSampleRate ||
                                      mFrame->ch_layout.nb_channels != mTargetChannels);
             bool needResampling = (needConfigUpdate ||
@@ -511,9 +513,10 @@ void C2FFMPEGAudioDecodeComponent::process(
                       mTargetSampleRate, mTargetChannels, av_get_sample_fmt_name(mTargetSampleFormat),
                       mFrame->sample_rate, mFrame->ch_layout.nb_channels, av_get_sample_fmt_name(mTargetSampleFormat));
 
-                if (work->worklets.front()->output.buffers.size() > 0) {
-                    // Not sure if this would ever happen, nor how to handle it...
-                    ALOGW("process: audio params changed with non empty output buffers pending");
+                if (!pcm.empty()) {
+                    // A worklet carries one format, drop what was decoded with the old one.
+                    ALOGW("process: audio params changed mid packet, dropping %zu bytes", pcm.size());
+                    pcm.clear();
                 }
 
                 C2StreamSampleRateInfo::output sampleRate(0u, mFrame->sample_rate);
@@ -532,28 +535,15 @@ void C2FFMPEGAudioDecodeComponent::process(
                 }
             }
 
-            std::shared_ptr<C2LinearBlock> block;
             int len = av_samples_get_buffer_size(NULL, mTargetChannels, mFrame->nb_samples, mTargetSampleFormat, 0);
-
-            err = pool->fetchLinearBlock(len, { C2MemoryUsage::CPU_READ, C2MemoryUsage::CPU_WRITE }, &block);
-            if (err != C2_OK) {
-                ALOGE("process: failed to fetch linear block for #=%d err = %d",
-                      mFrame->nb_samples, err);
-                work->result = C2_CORRUPTED;
-                return;
+            if (len <= 0) {
+                continue;
             }
-
-            C2WriteView wView = block->map().get();
-
-            err = wView.error();
-            if (err != C2_OK) {
-                ALOGE("process: write view map failed err = %d", err);
-                work->result = C2_CORRUPTED;
-                return;
-            }
+            size_t offset = pcm.size();
+            pcm.resize(offset + len);
 
             if (needResampling) {
-                err = getOutputBuffer(&wView);
+                err = getOutputBuffer(pcm.data() + offset);
                 if (err != C2_OK) {
                     work->result = err;
                     return;
@@ -563,16 +553,35 @@ void C2FFMPEGAudioDecodeComponent::process(
 #if DEBUG_FRAMES
                 ALOGD("process: no audio conversion needed");
 #endif
-                memcpy(wView.data(), mFrame->data[0], mFrame->linesize[0]);
+                memcpy(pcm.data() + offset, mFrame->data[0], len);
             }
 
-            std::shared_ptr<C2Buffer> buffer = createLinearBuffer(std::move(block), 0, len);
-
-            work->worklets.front()->output.buffers.push_back(buffer);
-            if (mFrame->best_effort_timestamp != AV_NOPTS_VALUE) {
+            if (!haveTimestamp && mFrame->best_effort_timestamp != AV_NOPTS_VALUE) {
                 work->worklets.front()->output.ordinal.timestamp = mFrame->best_effort_timestamp;
+                haveTimestamp = true;
             }
-            break;
+        }
+
+        if (!pcm.empty()) {
+            std::shared_ptr<C2LinearBlock> block;
+            err = pool->fetchLinearBlock(pcm.size(), { C2MemoryUsage::CPU_READ, C2MemoryUsage::CPU_WRITE }, &block);
+            if (err != C2_OK) {
+                ALOGE("process: failed to fetch linear block of %zu bytes err = %d", pcm.size(), err);
+                work->result = C2_CORRUPTED;
+                return;
+            }
+
+            C2WriteView wView = block->map().get();
+            err = wView.error();
+            if (err != C2_OK) {
+                ALOGE("process: write view map failed err = %d", err);
+                work->result = C2_CORRUPTED;
+                return;
+            }
+
+            memcpy(wView.data(), pcm.data(), pcm.size());
+            work->worklets.front()->output.buffers.push_back(
+                    createLinearBuffer(std::move(block), 0, pcm.size()));
         }
     }
 #if DEBUG_FRAMES
