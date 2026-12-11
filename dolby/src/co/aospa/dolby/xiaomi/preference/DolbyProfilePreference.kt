@@ -8,6 +8,7 @@ package co.aospa.dolby.xiaomi.preference
 
 import android.content.Context
 import android.util.AttributeSet
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -61,7 +62,16 @@ class DolbyProfilePreference @JvmOverloads constructor(
         holder.isDividerAllowedBelow = false
         val selected = profile
         val enabled = isEnabled
-        (holder.findViewById(R.id.profile_chips) as ComposeView).setContent {
+        // The layout's root is the ComposeView itself.
+        val composeView = holder.findViewById(R.id.profile_chips) as? ComposeView
+                ?: holder.itemView as? ComposeView
+        if (composeView == null) {
+            Log.e(TAG, "No ComposeView to bind: itemView=${holder.itemView.javaClass.name} " +
+                    "id=${holder.itemView.id} layout=$layoutResource " +
+                    "expected=${R.layout.dolby_profile_preference}")
+            return
+        }
+        composeView.setContent {
             SettingsTheme {
                 ProfileChips(selected, enabled)
             }
@@ -98,5 +108,9 @@ class DolbyProfilePreference @JvmOverloads constructor(
                 )
             }
         }
+    }
+
+    companion object {
+        private const val TAG = "DolbyProfilePreference"
     }
 }
