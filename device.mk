@@ -268,6 +268,10 @@ PRODUCT_VENDOR_PROPERTIES += \
     $(foreach tag,$(SPAMMY_LOG_TAGS),log.tag.$(tag)=W)
 endif
 
+# Media (FFmpeg Codec2 decoders: AC-3, E-AC-3, TrueHD, ALAC, DTS)
+PRODUCT_PACKAGES += \
+    android.hardware.media.c2@1.2-service-ffmpeg
+
 # MIUI Sound Recorder
 PRODUCT_PACKAGES += \
     MIUISoundRecorder

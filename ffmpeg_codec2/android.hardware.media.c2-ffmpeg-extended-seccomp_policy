@@ -1,0 +1,5 @@
+# Extra syscalls FFmpeg needs on top of AOSP's default Codec2 service policy
+# (from ffmpeg_codec2).
+eventfd2: 1
+sched_getaffinity: 1
+sysinfo: 1

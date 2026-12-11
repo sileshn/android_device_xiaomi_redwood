@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+     SPDX-FileCopyrightText: 2026 Silesh K Nair
+     SPDX-License-Identifier: Apache-2.0
+
+     Software decoders from android.hardware.media.c2@1.2-service-ffmpeg, for
+     formats AOSP has no decoder for. Codec2InfoBuilder reads this file in
+     addition to the variant media_codecs XML.
+-->
+<MediaCodecs>
+    <Decoders>
+        <MediaCodec name="c2.ffmpeg.ac3.decoder" type="audio/ac3">
+            <Limit name="channel-count" max="6" />
+            <Limit name="sample-rate" ranges="32000,44100,48000" />
+            <Limit name="bitrate" range="32000-640000" />
+            <Attribute name="software-codec" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.eac3.decoder" type="audio/eac3">
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="16000,22050,24000,32000,44100,48000" />
+            <Limit name="bitrate" range="32000-6144000" />
+            <Attribute name="software-codec" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.eac3-joc.decoder" type="audio/eac3-joc">
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="48000" />
+            <Limit name="bitrate" range="32000-6144000" />
+            <Attribute name="software-codec" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.truehd.decoder" type="audio/vnd.dolby.mlp">
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="44100,48000,88200,96000,176400,192000" />
+            <Limit name="bitrate" range="1-18000000" />
+            <Attribute name="software-codec" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.true-hd.decoder" type="audio/true-hd">
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="44100,48000,88200,96000,176400,192000" />
+            <Limit name="bitrate" range="1-18000000" />
+            <Attribute name="software-codec" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.alac.decoder" type="audio/alac">
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="8000-192000" />
+            <Limit name="bitrate" range="1-48000000" />
+            <Attribute name="software-codec" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.dts.decoder" type="audio/vnd.dts">
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="8000-48000" />
+            <Limit name="bitrate" range="1-6144000" />
+            <Attribute name="software-codec" />
+        </MediaCodec>
+        <MediaCodec name="c2.ffmpeg.dts-hd.decoder" type="audio/vnd.dts.hd">
+            <Limit name="channel-count" max="8" />
+            <Limit name="sample-rate" ranges="8000-192000" />
+            <Limit name="bitrate" range="1-24500000" />
+            <Attribute name="software-codec" />
+        </MediaCodec>
+    </Decoders>
+</MediaCodecs>

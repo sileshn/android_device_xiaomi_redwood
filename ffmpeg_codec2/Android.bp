@@ -1,0 +1,68 @@
+//
+// Copyright (C) 2022 Michael Goffioul <michael.goffioul@gmail.com>
+// Copyright (C) 2025 KonstaKANG
+// SPDX-FileCopyrightText: 2026 Silesh K Nair
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Audio-only Codec2 HIDL service backed by FFmpeg (external/ffmpeg), based on
+// LineageOS external/ffmpeg_codec2. Adds decoders for AC-3, E-AC-3, TrueHD,
+// ALAC and DTS, which AOSP has no software decoder for.
+
+cc_binary {
+    name: "android.hardware.media.c2@1.2-service-ffmpeg",
+    vendor: true,
+    relative_install_path: "hw",
+    // external/ffmpeg only builds for the primary (64-bit) arch.
+    compile_multilib: "64",
+
+    defaults: ["libcodec2-hidl-defaults"],
+
+    srcs: [
+        "C2FFMPEGAudioDecodeComponent.cpp",
+        "C2FFMPEGAudioDecodeInterface.cpp",
+        "C2FFMPEGComponentInterface.cpp",
+        "C2FFMPEGComponentStore.cpp",
+        "C2FFMPEGUtils.cpp",
+        "main.cpp",
+    ],
+
+    shared_libs: [
+        "libavcodec",
+        "libavservices_minijail",
+        "libavutil",
+        "libbase",
+        "libbinder",
+        "libcodec2_soft_common",
+        "liblog",
+        "libstagefright_foundation",
+        "libswresample",
+        "libutils",
+    ],
+
+    init_rc: ["android.hardware.media.c2@1.2-service-ffmpeg.rc"],
+    vintf_fragments: ["android.hardware.media.c2@1.2-service-ffmpeg.xml"],
+
+    required: [
+        "android.hardware.media.c2-default-seccomp_policy",
+        "android.hardware.media.c2-ffmpeg-extended-seccomp_policy",
+        "media_codecs_c2_ffmpeg.xml",
+    ],
+}
+
+prebuilt_etc {
+    name: "android.hardware.media.c2-ffmpeg-extended-seccomp_policy",
+    vendor: true,
+    src: "android.hardware.media.c2-ffmpeg-extended-seccomp_policy",
+    sub_dir: "seccomp_policy",
+}
+
+// Codec2InfoBuilder reads media_codecs_c2.xml next to the variant XML files,
+// so the decoders can be listed without touching the stock codec XML blobs.
+prebuilt_etc {
+    name: "media_codecs_c2_ffmpeg.xml",
+    vendor: true,
+    src: "media_codecs_c2.xml",
+    filename: "media_codecs_c2.xml",
+}
