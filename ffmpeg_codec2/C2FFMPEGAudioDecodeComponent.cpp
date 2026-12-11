@@ -574,7 +574,9 @@ void C2FFMPEGAudioDecodeComponent::process(
                 }
             }
 
-            int len = av_samples_get_buffer_size(NULL, mTargetChannels, mFrame->nb_samples, mTargetSampleFormat, 0);
+            // Align 1: the default (0) rounds nb_samples up to a multiple of 32,
+            // which would pad frames that aren't (TrueHD: 40 samples) with silence.
+            int len = av_samples_get_buffer_size(NULL, mTargetChannels, mFrame->nb_samples, mTargetSampleFormat, 1);
             if (len <= 0) {
                 continue;
             }
