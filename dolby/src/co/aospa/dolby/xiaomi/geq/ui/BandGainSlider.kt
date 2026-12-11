@@ -10,48 +10,60 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import co.aospa.dolby.xiaomi.geq.data.BandGain
 
 @Composable
 fun BandGainSlider(
-    bandGain: BandGain,
-    onValueChangeFinished: (Int) -> Unit
+    band: Int,
+    position: Float,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit
 ) {
     // Gain range is of -1->1 in UI, -100->100 in backend, but actually is -10->10 dB.
-
-    // Ensure we update the slider when gain is changed,
-    // for eg. when changing the preset
-    var sliderPosition by remember(bandGain.gain) {
-        mutableFloatStateOf(bandGain.gain / 100f)
-    }
+    val isFlat = position == 0f
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.padding(horizontal = 2.dp)
     ) {
-        SliderText(
-            "%.1f".format(sliderPosition * 10f)
-        )
-        Slider(
-            value = sliderPosition,
-            onValueChange = { sliderPosition = it },
-            onValueChangeFinished = {
-                onValueChangeFinished((sliderPosition * 100f).toInt())
+        // Current gain, highlighted when the band is boosted or cut
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = if (isFlat) {
+                Color.Transparent
+            } else {
+                MaterialTheme.colorScheme.secondaryContainer
             },
+            contentColor = if (isFlat) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            }
+        ) {
+            SliderText(
+                text = "%+.1f".format(position * 10f).replace("+0.0", "0"),
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+            )
+        }
+        Slider(
+            value = position,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
             valueRange = -1f..1f,
             modifier = Modifier
                 .graphicsLayer {
@@ -77,13 +89,9 @@ fun BandGainSlider(
                 .padding(8.dp)
         )
         SliderText(
-            with(bandGain.band) {
-                if (this >= 1000) {
-                    "${this / 1000}k"
-                } else {
-                    "$this"
-                }
-            }
+            text = if (band >= 1000) "${band / 1000}k" else "$band",
+            modifier = Modifier.padding(top = 2.dp),
+            bold = true
         )
     }
 }
@@ -91,11 +99,13 @@ fun BandGainSlider(
 @Composable
 fun SliderText(
     text: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    bold: Boolean = false
 ) {
     Text(
         text = text,
         modifier = modifier,
-        fontSize = 12.sp
+        fontSize = 12.sp,
+        fontWeight = if (bold) FontWeight.Medium else FontWeight.Normal
     )
 }

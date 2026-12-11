@@ -27,7 +27,8 @@ fun BandGainSliderLabels() {
         modifier = Modifier.padding(end = 8.dp)
     ) {
         LabelText(
-            stringResource(id = R.string.dolby_geq_slider_label_gain)
+            stringResource(id = R.string.dolby_geq_slider_label_gain),
+            modifier = Modifier.padding(vertical = 2.dp)
         )
         Column(
             modifier = Modifier.height(200.dp),
@@ -53,7 +54,7 @@ fun BandGainSliderLabels() {
                 )
             )
         }
-        LabelText("Hz")
+        LabelText("Hz", modifier = Modifier.padding(top = 2.dp))
     }
 }
 

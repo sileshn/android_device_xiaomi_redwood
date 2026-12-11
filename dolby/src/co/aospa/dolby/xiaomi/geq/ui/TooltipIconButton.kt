@@ -8,8 +8,8 @@ package co.aospa.dolby.xiaomi.geq.ui
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
@@ -33,13 +33,13 @@ fun TooltipIconButton(
         },
         state = rememberTooltipState()
     ) {
-        IconButton(
+        FilledTonalIconButton(
             onClick = onClick
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = text,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }

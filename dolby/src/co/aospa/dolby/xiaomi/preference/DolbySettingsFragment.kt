@@ -20,6 +20,7 @@ import androidx.preference.Preference
 import androidx.preference.Preference.OnPreferenceChangeListener
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragment
+import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
 import co.aospa.dolby.xiaomi.DolbyConstants
 import co.aospa.dolby.xiaomi.DolbyConstants.Companion.PREF_BASS
@@ -37,6 +38,7 @@ import co.aospa.dolby.xiaomi.DolbyConstants.Companion.dlog
 import co.aospa.dolby.xiaomi.DolbyController
 import co.aospa.dolby.xiaomi.R
 import com.android.settingslib.widget.MainSwitchPreference
+import com.android.settingslib.widget.SelectorWithWidgetPreference
 
 class DolbySettingsFragment : PreferenceFragment(),
     OnPreferenceChangeListener, OnCheckedChangeListener {
@@ -44,9 +46,10 @@ class DolbySettingsFragment : PreferenceFragment(),
     private val switchBar by lazy {
         findPreference<MainSwitchPreference>(PREF_ENABLE)!!
     }
-    private val profilePref by lazy {
-        findPreference<ListPreference>(PREF_PROFILE)!!
+    private val profileCategory by lazy {
+        findPreference<PreferenceCategory>("dolby_category_profile")!!
     }
+    private val profileSelectors = mutableListOf<SelectorWithWidgetPreference>()
     private val presetPref by lazy {
         findPreference<Preference>(PREF_PRESET)!!
     }
@@ -71,8 +74,8 @@ class DolbySettingsFragment : PreferenceFragment(),
     private val resetPref by lazy {
         findPreference<Preference>(PREF_RESET)!!
     }
-    private val settingsCategory by lazy {
-        findPreference<PreferenceCategory>("dolby_category_settings")!!
+    private val spatialCategory by lazy {
+        findPreference<PreferenceCategory>("dolby_category_spatial")!!
     }
     private var stereoPref: ListPreference? = null
 
@@ -106,7 +109,7 @@ class DolbySettingsFragment : PreferenceFragment(),
 
         stereoPref = findPreference<ListPreference>(PREF_STEREO)!!
         if (!context.getResources().getBoolean(R.bool.dolby_stereo_widening_supported)) {
-            settingsCategory.removePreference(stereoPref!!)
+            spatialCategory.removePreference(stereoPref!!)
             stereoPref = null
         }
 
@@ -119,7 +122,7 @@ class DolbySettingsFragment : PreferenceFragment(),
         switchBar.addOnSwitchChangeListener(this)
         switchBar.setChecked(dsOn)
 
-        profilePref.onPreferenceChangeListener = this
+        addProfileSelectors()
         hpVirtPref.onPreferenceChangeListener = this
         spkVirtPref.onPreferenceChangeListener = this
         stereoPref?.onPreferenceChangeListener = this
@@ -133,7 +136,10 @@ class DolbySettingsFragment : PreferenceFragment(),
             updateProfileSpecificPrefs()
             Toast.makeText(
                 context,
-                context.getString(R.string.dolby_reset_profile_toast, profilePref.summary),
+                context.getString(
+                    R.string.dolby_reset_profile_toast,
+                    dolbyController.getProfileName() ?: context.getString(R.string.dolby_unknown)
+                ),
                 Toast.LENGTH_SHORT
             ).show()
             true
@@ -158,13 +164,6 @@ class DolbySettingsFragment : PreferenceFragment(),
     override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
         dlog(TAG, "onPreferenceChange: key=${preference.key} value=$newValue")
         when (preference.key) {
-            PREF_PROFILE -> {
-                val profile = newValue.toString().toInt()
-                dolbyController.profile = profile
-                (preferenceManager.preferenceDataStore as DolbyPreferenceStore).profile = profile
-                updateProfileSpecificPrefs()
-            }
-
             PREF_SPK_VIRTUALIZER -> {
                 dolbyController.setSpeakerVirtEnabled(newValue as Boolean)
             }
@@ -204,6 +203,34 @@ class DolbySettingsFragment : PreferenceFragment(),
         updateProfileSpecificPrefs()
     }
 
+    private fun addProfileSelectors() {
+        val entries = context.resources.getStringArray(R.array.dolby_profile_entries)
+        val values = context.resources.getStringArray(R.array.dolby_profile_values)
+        entries.zip(values).forEach { (title, value) ->
+            SelectorWithWidgetPreference(context).apply {
+                key = "dolby_profile_$value"
+                setTitle(title)
+                isPersistent = false
+                setOnClickListener { setProfile(value.toInt()) }
+            }.also {
+                profileCategory.addPreference(it)
+                profileSelectors.add(it)
+            }
+        }
+    }
+
+    private fun setProfile(profile: Int) {
+        dlog(TAG, "setProfile($profile)")
+        if (profile == dolbyController.profile) return
+        dolbyController.profile = profile
+        // DolbyController restores the profile from here on boot
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putString(PREF_PROFILE, profile.toString())
+                .apply()
+        (preferenceManager.preferenceDataStore as DolbyPreferenceStore).profile = profile
+        updateProfileSpecificPrefs()
+    }
+
     private fun updateSpeakerState() {
         val device = audioManager.getDevicesForAttributes(ATTRIBUTES_MEDIA)[0]
         isOnSpeaker = (device.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)
@@ -220,15 +247,9 @@ class DolbySettingsFragment : PreferenceFragment(),
                     + " isOnSpeaker=$isOnSpeaker"
         )
 
-        profilePref.setEnabled(dsOn)
-        profilePref.apply {
-            if (entryValues.contains(currentProfile.toString())) {
-                summary = "%s"
-                value = currentProfile.toString()
-            } else {
-                summary = unknownRes
-                dlog(TAG, "current profile $currentProfile unknown")
-            }
+        profileSelectors.forEach {
+            it.setEnabled(dsOn)
+            it.setChecked(it.key == "dolby_profile_$currentProfile")
         }
 
         val enable = dsOn && (currentProfile != -1)
