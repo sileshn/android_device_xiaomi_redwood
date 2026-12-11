@@ -139,6 +139,11 @@ blob_fixups: blob_fixups_user_type = {
         .remove_needed('android.hidl.base@1.0.so'),
     ('vendor/lib64/mediadrm/libwvdrmengine.so', 'vendor/lib64/libwvhidl.so'): blob_fixup()
          .add_needed('libcrypto_shim.so'),
+    # libqtigef dlopens /vendor/lib/hw/audio.primary.lahaina.so. Point it at the
+    # stock HAL directly so the hardware DAP doesn't depend on the bind mount in
+    # init.target.rc (and never picks up the source-built audio.primary.lahaina).
+    'vendor/lib/libqtigef.so': blob_fixup()
+        .binary_regex_replace(b'lahaina\x00', b'redwood\x00'),
     'vendor/lib/libaudioroute_ext.so': blob_fixup()
         .replace_needed('libaudioroute.so', 'libaudioroute-v34.so'),
     'vendor/lib/hw/audio.primary.redwood.so': blob_fixup()
