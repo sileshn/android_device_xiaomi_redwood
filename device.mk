@@ -275,13 +275,6 @@ endif
 PRODUCT_PACKAGES += \
     android.hardware.media.c2@1.2-service-ffmpeg
 
-# MIUI Sound Recorder
-PRODUCT_PACKAGES += \
-    MIUISoundRecorder
-
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/permissions/privapp-permissions-miuisoundrecorder.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-miuisoundrecorder.xml
-
 # Network
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.ipsec_tunnel_migration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.ipsec_tunnel_migration.xml \
