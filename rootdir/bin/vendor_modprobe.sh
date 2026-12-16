@@ -6,19 +6,19 @@
 #=============================================================================
 
 MODULES_PATH="/vendor/lib/modules/"
-
 MODPROBE="/vendor/bin/modprobe"
 MODULES=`${MODPROBE} -d ${MODULES_PATH} -l`
 
-# Iterate over module list and modprobe them in background.
+# Load every module in the background, except the WLAN ones
+# (cnss2 is loaded in early-fs, qca_cld3_wlan is loaded separately).
 for MODULE in ${MODULES}; do
-        if [ ${MODULE} == "qca_cld3_wlan" ]; then
-			echo "Xiaomi Wifi:" ${MODULE}
-        elif [ ${MODULE} == "cnss2" ]; then
-			echo "Xiaomi Wifi:" ${MODULE}
-        else
-		${MODPROBE} -a -b -d ${MODULES_PATH} ${MODULE} &
-        fi
+    case "${MODULE}" in
+        cnss2|qca_cld3_wlan)
+            ;;
+        *)
+            ${MODPROBE} -a -b -d ${MODULES_PATH} ${MODULE} &
+            ;;
+    esac
 done
 
 # Wait until all the modprobes are finished

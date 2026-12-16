@@ -80,7 +80,6 @@ on boot
     mkdir /mnt/vendor/persist/alarm 0770 system system
     mkdir /mnt/vendor/persist/time 0770 system system
     mkdir /mnt/vendor/persist/iar_db 0770 system system
-    mkdir /mnt/vendor/spunvm 0770 system system
 
     # To prevent out of order acknowledgements from making
     # connection tracking to treat them as not belonging to
@@ -160,10 +159,9 @@ on post-fs-data
     chown radio radio /data/vendor/connectivity
 
     # Create directory used by audio subsystem
-    mkdir /data/vendor/audio 0770 audio audio
+    mkdir /data/vendor/audio 0771 audio audio
     mkdir /data/vendor/audio_dsp 0770 media media
     mkdir /data/vendor/audio/audio_collector 0770 audio audio
-    mkdir /data/vendor/audio 0771 audio audio
 
     # Create directory for audio delta files
     mkdir /data/vendor/audio/acdbdata 0770 media audio
@@ -229,8 +227,8 @@ on property:sys.boot_completed=1
 
     # Reinit lmkd to reconfigure lmkd properties
     setprop lmkd.reinit 1
-	
-	# Optimize vfs cache pressure
+
+    # Optimize vfs cache pressure
     write /proc/sys/vm/vfs_cache_pressure 50
 
     # Power hal
