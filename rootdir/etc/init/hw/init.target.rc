@@ -118,8 +118,6 @@ on post-fs-data
     mkdir /data/vendor/nfc 0770 nfc nfc
 
     # Create fingerprint related directory
-    mkdir /data/vendor/fpc 0770 system system
-    mkdir /mnt/vendor/persist/fpc 0770 system system
     mkdir /data/vendor/goodix 0770 system system
     mkdir /mnt/vendor/persist/goodix 0770 system system
     mkdir /data/vendor/fpdump 0770 system system
@@ -181,19 +179,6 @@ on boot
     setprop ro.boot.wificountrycode 00
 
     write /sys/block/sda/queue/wbt_lat_usec 75000
-
-    # Set fingerprint related permissions
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/irq
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/irq_enable
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/wakeup_enable
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/hw_reset
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/device_prepare
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/fingerdown_wait
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/vendor
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/request_vreg
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/simulate_irq
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/finger_irq
-    chown system system /sys/bus/platform/devices/soc:fingerprint_fpc/power_cfg
 
     # Pocket sensor
     chown system system /sys/class/touch/touch_dev/palm_sensor
