@@ -31,9 +31,6 @@
 #=============================================================================
 
 function configure_zram_parameters() {
-	MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-	MemTotal=${MemTotalStr:16:8}
-
 	# Zram disk - 75% for Go and < 2GB devices .
 	# For >2GB Non-Go devices, size = 50% of RAM size. Limit the size to 4GB.
 	# And enable lz4 zram compression for Go targets.
@@ -54,9 +51,6 @@ function configure_zram_parameters() {
 	echo lz4kd > /sys/block/zram0/comp_algorithm
 
 	if [ -f /sys/block/zram0/disksize ]; then
-		if [ -f /sys/block/zram0/use_dedup ]; then
-			echo 1 > /sys/block/zram0/use_dedup
-		fi
 		echo "$zRamSizeMB""$diskSizeUnit" > /sys/block/zram0/disksize
 
 		# ZRAM may use more memory than it saves if SLAB_STORE_USER
@@ -93,27 +87,22 @@ function configure_memory_parameters() {
 	# Set allocstall_threshold to 0 for all targets.
 	#
 
-	ProductName=`getprop ro.product.name`
-
-        devicename=`getprop ro.product.device`
+	MemTotalStr=`cat /proc/meminfo | grep MemTotal`
+	MemTotal=${MemTotalStr:16:8}
 
 	configure_zram_parameters
-	echo 60 > /proc/sys/vm/swappiness
 
-        # Disable wsf  beacause we are using efk.
-        # wsf Range : 1..1000. So set to bare minimum value 1.
-	if [ "$devicename" == "redwood" ]; then
-		echo 60 > /proc/sys/vm/watermark_scale_factor
-	else
-		echo 1 > /proc/sys/vm/watermark_scale_factor
-	fi
-
-	MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-        if [ "$devicename" == "redwood" -a $MemTotal -le 6291456 ]; then
+	# Swap harder on the 6GB variant
+	if [ $MemTotal -le 6291456 ]; then
 		echo 180 > /proc/sys/vm/swappiness
+	else
+		echo 60 > /proc/sys/vm/swappiness
 	fi
 
-	MemTotal=${MemTotalStr:16:8}
+	# Nothing sets extra_free_kbytes, so keep a sane watermark gap
+	# for kswapd to wake up early enough
+	echo 60 > /proc/sys/vm/watermark_scale_factor
+
 	if [ $MemTotal -le 8388608 ]; then
 		echo 0 > /proc/sys/vm/watermark_boost_factor
 	fi
@@ -122,7 +111,6 @@ function configure_memory_parameters() {
 	echo 1 > /proc/sys/vm/kswapd_threads
 }
 
-rev=`cat /sys/devices/soc0/revision`
 ddr_type=`od -An -tx /proc/device-tree/memory/ddr_device_type`
 ddr_type4="07"
 ddr_type5="08"
@@ -150,7 +138,7 @@ echo 1 > /sys/devices/system/cpu/cpu7/core_ctl/task_thres
 #
 # Setting to 1 by default which means there should be at least
 # 4 tasks eligible to run on gold cluster (tasks running on gold cores
-# plus misfit tasks on silver cores) to trigger assitance from gold+.
+# plus misfit tasks on silver cores) to trigger assistance from gold+.
 echo 1 > /sys/devices/system/cpu/cpu7/core_ctl/nr_prev_assist_thresh
 
 # Disable Core control on silver
@@ -162,7 +150,6 @@ echo 65 85 > /proc/sys/kernel/sched_downmigrate
 echo 100 > /proc/sys/kernel/sched_group_upmigrate
 echo 85 > /proc/sys/kernel/sched_group_downmigrate
 echo 1 > /proc/sys/kernel/sched_walt_rotate_big_tasks
-
 
 echo 0 > /proc/sys/kernel/sched_coloc_busy_hysteresis_enable_cpus
 
@@ -243,7 +230,6 @@ do
 	echo 25000 > $c7_rimps_l3/l2wb_filter
 done
 
-
 # configure bus-dcvs
 for device in /sys/devices/platform/soc
 do
@@ -318,7 +304,7 @@ do
 		echo 8 > $latfloor/polling_interval
 	done
 
-        # configure mem_latency settings for prime latfloor
+	# configure mem_latency settings for prime latfloor
 	for latfloor in $device/*cpu7-cpu*latfloor/devfreq/*cpu7-cpu*latfloor
 	do
 		cat $latfloor/available_frequencies | cut -d " " -f 1 > $latfloor/min_freq
@@ -329,11 +315,11 @@ do
 	# qoslat ratio ceil
 	for qoslat in $device/*qoslat/devfreq/*qoslat
 	do
-	    echo 50 > $qoslat/mem_latency/ratio_ceil
+		echo 50 > $qoslat/mem_latency/ratio_ceil
 	done
 done
 
-#Enable sleep and set s2idle as default suspend mode
+# Use s2idle as the default suspend mode
 echo s2idle > /sys/power/mem_sleep
 
 configure_memory_parameters
