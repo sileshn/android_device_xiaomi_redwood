@@ -106,9 +106,6 @@ on boot
     mkdir /persist/display 0770 system graphics
     mkdir /mnt/vendor/persist/display 0770 system graphics
 
-    # Create vpp directory
-    mkdir /mnt/vendor/persist/vpp 0770 media media
-
     # Create hexlp directory
     mkdir /mnt/vendor/persist/hexlp 0770 media media
 
@@ -233,9 +230,6 @@ on post-fs-data
     write /data/vendor/radio/db_check_done 0
     chown radio radio /data/vendor/radio/db_check_done
     chmod 0660 /data/vendor/radio/db_check_done
-
-    # Create vpp directory
-    mkdir /data/vendor/vpp 0770 media media
 
     # Create hexlp directory
     mkdir /data/vendor/hexlp 0770 media media
