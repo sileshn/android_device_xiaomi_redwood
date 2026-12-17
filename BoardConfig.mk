@@ -161,7 +161,10 @@ TARGET_KERNEL_LIBCLANG_PATH := $(abspath $(REDWOOD_KERNEL_LIBCLANG))
 endif
 TARGET_KERNEL_CLANG_AUTOFDO_PROFILE := none
 TARGET_KERNEL_NO_GCC := true
-TARGET_KERNEL_ADDITIONAL_FLAGS := LOCALVERSION=
+# Qualcomm's drivers define many non-static functions without a prototype, and
+# 6.18 warns about each one (-Wmissing-prototypes is on by default since 6.8).
+# They're harmless, so keep them out of the build log.
+TARGET_KERNEL_ADDITIONAL_FLAGS := LOCALVERSION= KCFLAGS=-Wno-missing-prototypes
 
 # The vendor userspace was built against the 5.4 UAPI, so the HALs built
 # here keep using its headers rather than the 6.18 ones
