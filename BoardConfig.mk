@@ -161,12 +161,7 @@ TARGET_KERNEL_LIBCLANG_PATH := $(abspath $(REDWOOD_KERNEL_LIBCLANG))
 endif
 TARGET_KERNEL_CLANG_AUTOFDO_PROFILE := none
 TARGET_KERNEL_NO_GCC := true
-# Qualcomm's lahaina drivers trip a lot of harmless 6.18 warnings (missing
-# prototypes, unused functions, redefined macros, char arrays without room for
-# the NUL). kernel/kcflags-6.18 turns those off; it's a clang response file so
-# the flags reach the compiler without spaces in KERNEL_MAKE_FLAGS. Frame size
-# warnings stay on: they can point at a real stack overflow.
-TARGET_KERNEL_ADDITIONAL_FLAGS := LOCALVERSION= KCFLAGS=@$(abspath $(DEVICE_PATH)/kernel/kcflags-6.18)
+TARGET_KERNEL_ADDITIONAL_FLAGS := LOCALVERSION=
 
 # The vendor userspace was built against the 5.4 UAPI, so the HALs built
 # here keep using its headers rather than the 6.18 ones
