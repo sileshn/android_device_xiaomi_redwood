@@ -24,14 +24,47 @@ Camera  | 108 MP main, 8 MP ultra-wide angle, 2 MP telemacro, 16 MP front
 This tree builds the ROM with one of two kernels. Export `REDWOOD_KERNEL`
 before `lunch`/`breakfast` to pick one. Unset or empty means 5.4.
 
+### Requirements
+
+- All three 6.18 repos synced, even for 5.4 builds:
+  `kernel/xiaomi/redwood-6.18`, `-modules` and `-devicetrees` (see `lineage.dependencies`).
+- Two `vendor/lineage` commits that stock LineageOS doesn't have:
+  - "kernel: Allow a separate kernel headers source" (`TARGET_KERNEL_HEADERS_SOURCE`),
+    so 6.18 builds export the 5.4 UAPI headers from `kernel-headers`
+  - "kernel: Treat every relative out dir as relative to the build top", so the
+    kernel gets an absolute `O=` for out dirs other than `out` (e.g. `out-6.18`)
+- For 6.18: `prebuilts/clang/host/linux-x86/clang-r596125`, `prebuilts/rust-toolchain`
+  and bindgen in `prebuilts/clang-tools`. 5.4 needs `clang-r563880c`.
+
+### Building
+
 ```sh
-export REDWOOD_KERNEL=6.18   # or 5.4
+. build/envsetup.sh
+
+# 5.4, in the default out/
+export REDWOOD_KERNEL=5.4
+breakfast redwood
+mka bacon
+
+# 6.18, in its own out dir
+export REDWOOD_KERNEL=6.18
+export OUT_DIR=out-6.18
 breakfast redwood
 mka bacon
 ```
 
+- Give each kernel its own out dir, or clean when switching. A shared one
+  rebuilds the kernel every time and can leave the other kernel's modules behind.
+- Keep `OUT_DIR` relative to the tree. Siso reads its config from the out dir
+  relative to the tree root, so an absolute `OUT_DIR` fails the soong bootstrap
+  with `failed to load @config//main.star`.
+- Keep `OUT_DIR` the same between builds, and never rename or symlink an out
+  dir: that fails the same way. Clear `soong/`, `siso_config` and `.siso_*` in
+  it if that happens.
+
 The zip is named after its kernel: `lineage-24.0-<date>-UNOFFICIAL-<5.4|6.18>-redwood.zip`.
-Use a separate `OUT_DIR` for each kernel, or clean `out` when switching.
+
+### Differences
 
 Kernel  | 5.4 (default) | 6.18
 -------:|:--------------|:-----
