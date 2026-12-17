@@ -1,0 +1,4 @@
+-Wno-missing-prototypes
+-Wno-unused-function
+-Wno-macro-redefined
+-Wno-unterminated-string-initialization
