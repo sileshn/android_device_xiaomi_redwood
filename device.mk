@@ -394,6 +394,11 @@ $(foreach f,$(wildcard $(LOCAL_PATH)/rootdir/bin/*.sh),\
 ifeq ($(strip $(REDWOOD_KERNEL)),)
 REDWOOD_KERNEL := 5.4
 endif
+
+# Name the build after its kernel:
+# lineage-24.0-<date>-UNOFFICIAL-<5.4|6.18>-redwood.zip
+TARGET_UNOFFICIAL_BUILD_ID := $(REDWOOD_KERNEL)
+
 $(foreach f,$(wildcard $(LOCAL_PATH)/rootdir/kernel-$(REDWOOD_KERNEL)/etc/init/*.rc),\
     $(eval PRODUCT_COPY_FILES += $(f):$(TARGET_COPY_OUT_VENDOR)/etc/init/$(notdir $f)))
 $(foreach f,$(wildcard $(LOCAL_PATH)/rootdir/kernel-$(REDWOOD_KERNEL)/bin/*.sh),\
