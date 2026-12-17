@@ -6,9 +6,6 @@ bluetooth.server.automatic_turn_on=true
 # Blur
 ro.launcher.blur.appLaunch=0
 
-# eBPF
-ro.bpf.kver_override=5.10.239
-
 # Graphics
 ro.surface_flinger.game_default_frame_rate_override=120
 

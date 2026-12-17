@@ -399,6 +399,16 @@ $(foreach f,$(wildcard $(LOCAL_PATH)/rootdir/kernel-$(REDWOOD_KERNEL)/etc/init/*
 $(foreach f,$(wildcard $(LOCAL_PATH)/rootdir/kernel-$(REDWOOD_KERNEL)/bin/*.sh),\
     $(eval PRODUCT_COPY_FILES += $(f):$(TARGET_COPY_OUT_VENDOR)/bin/$(notdir $f)))
 
+ifeq ($(REDWOOD_KERNEL),6.18)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/kernel-6.18/etc/init.redwood.panic.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.panic.rc
+else
+# The 5.4 kernel tells the BPF loaders it's 5.10.239. On 6.18 that skips
+# netd's 6.x programs, netd1shot aborts and init reboots the phone.
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.bpf.kver_override=5.10.239
+endif
+
 # RIL
 PRODUCT_PACKAGES += \
     android.hardware.radio-service.compat
