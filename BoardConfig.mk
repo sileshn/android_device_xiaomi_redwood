@@ -105,11 +105,14 @@ BOARD_BOOT_HEADER_VERSION := 3
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 
-TARGET_KERNEL_ADDITIONAL_FLAGS := TARGET_PRODUCT=$(PRODUCT_DEVICE)
-TARGET_KERNEL_CLANG_VERSION := r563880c
-TARGET_KERNEL_SOURCE := kernel/xiaomi/redwood
-TARGET_KERNEL_CONFIG := vendor/lahaina-qgki_defconfig vendor/debugfs.config vendor/xiaomi_QGKI.config
-TARGET_KERNEL_CONFIG += vendor/redwood_QGKI.config
+# Kernel to build: 5.4 (the msm-5.4 tree, default) or 6.18 (Suvkernel).
+# Export REDWOOD_KERNEL before lunch to pick one.
+ifeq ($(strip $(REDWOOD_KERNEL)),)
+REDWOOD_KERNEL := 5.4
+endif
+ifeq ($(filter 5.4 6.18,$(REDWOOD_KERNEL)),)
+$(error REDWOOD_KERNEL must be 5.4 or 6.18, not "$(REDWOOD_KERNEL)")
+endif
 
 BOARD_KERNEL_CMDLINE += \
     androidboot.hardware=qcom \
@@ -119,9 +122,18 @@ BOARD_KERNEL_CMDLINE += \
     iptable_raw.raw_before_defrag=1 \
     ip6table_raw.raw_before_defrag=1 \
     kpti=off \
+    service_locator.enable=1
+
+ifeq ($(REDWOOD_KERNEL),5.4)
+TARGET_KERNEL_ADDITIONAL_FLAGS := TARGET_PRODUCT=$(PRODUCT_DEVICE)
+TARGET_KERNEL_CLANG_VERSION := r563880c
+TARGET_KERNEL_SOURCE := kernel/xiaomi/redwood
+TARGET_KERNEL_CONFIG := vendor/lahaina-qgki_defconfig vendor/debugfs.config vendor/xiaomi_QGKI.config
+TARGET_KERNEL_CONFIG += vendor/redwood_QGKI.config
+
+BOARD_KERNEL_CMDLINE += \
     loop.max_part=7 \
     pcie_ports=compat \
-    service_locator.enable=1 \
     swiotlb=noforce
 
 # Kernel modules
@@ -131,6 +143,61 @@ BOOT_KERNEL_MODULES := \
     xiaomi_touch.ko
 
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(BOOT_KERNEL_MODULES)
+else
+# Suvkernel: Linux 6.18 (ACK android17-6.18) with Qualcomm's lahaina
+# platform. Clang r596125 is what android17-6.18 is built with, and Rust has
+# to be there when the kernel is configured: without it Kconfig drops
+# CONFIG_RUST, and ashmem and the Rust Binder go with it.
+TARGET_KERNEL_SOURCE := kernel/xiaomi/redwood-6.18
+TARGET_KERNEL_CONFIG := gki_defconfig vendor/redwood.config
+TARGET_KERNEL_CLANG_VERSION := r596125
+TARGET_KERNEL_CLANG_AUTOFDO_PROFILE := none
+TARGET_KERNEL_NO_GCC := true
+TARGET_KERNEL_ADDITIONAL_FLAGS := LOCALVERSION=
+
+# The vendor userspace was built against the 5.4 UAPI, so the HALs built
+# here keep using its headers rather than the 6.18 ones
+TARGET_KERNEL_HEADERS_SOURCE := $(DEVICE_PATH)/kernel-headers
+
+# Suvkernel's out-of-tree vendor modules (redwood-6.18-modules) and
+# sched-walt, built by its own bringup scripts
+TARGET_KERNEL_EXT_MODULE_ROOT := $(DEVICE_PATH)/kernel
+TARGET_KERNEL_EXT_MODULES := suvkernel-modules
+
+# The SoC dtb is the one the Suvkernel prebuilts ship; redwood's overlay is
+# built from redwood-6.18-devicetrees
+BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilts/dtb
+BOARD_CUSTOM_DTBOIMG_MK := $(DEVICE_PATH)/kernel/dtbo.mk
+
+# The kernel's own bootargs (yupik.dtsi) already set swiotlb=0,
+# loop.max_part=7 and pcie_ports=compat
+BOARD_KERNEL_CMDLINE += \
+    androidboot.memcg=1 \
+    msm_rtb.filter=0x237
+
+# 6.18 turns unused clocks and power domains off before the display driver
+# takes over the bootloader's splash, which kills the panel
+BOARD_KERNEL_CMDLINE += clk_ignore_unused pd_ignore_unused
+
+# The kernel ships the Rust Binder module; keep the SMMU in strict mode
+BOARD_KERNEL_CMDLINE += binder.impl=rust iommu.strict=1
+
+# Give deferred probes 30 s after the last driver registers, then sync the
+# suppliers whose consumers never get a driver here (the unused eMMC host,
+# the FM radio). Otherwise the interconnects keep their boot-time votes and
+# the SoC never reaches AOSS, CX or DDR sleep.
+BOARD_KERNEL_CMDLINE += deferred_probe_timeout=30 fw_devlink.sync_state=timeout
+
+# 6.18 checks netlink messages against allowxperm rules the vendor policy
+# doesn't have; fall back to nlmsg_read/nlmsg_write for those
+BOARD_KERNEL_CMDLINE += redwood.nlmsg_legacy
+
+# Kernel modules: every module Suvkernel ships goes in the vendor ramdisk,
+# and first stage init loads them in its order
+BOOT_KERNEL_MODULES := $(strip $(shell cat $(TARGET_KERNEL_SOURCE)/redwood/modules.list))
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(TARGET_KERNEL_SOURCE)/redwood/modules.load))
+BOARD_RAMDISK_USE_LZ4 := true
+endif
 
 # Partitions
 BOARD_FLASH_BLOCK_SIZE := 262144 # (BOARD_KERNEL_PAGESIZE * 64)

@@ -390,6 +390,15 @@ $(foreach f,$(wildcard $(LOCAL_PATH)/rootdir/etc/init/*.rc),\
 $(foreach f,$(wildcard $(LOCAL_PATH)/rootdir/bin/*.sh),\
     $(eval PRODUCT_COPY_FILES += $(f):$(TARGET_COPY_OUT_VENDOR)/bin/$(notdir $f)))
 
+# Init and scripts for the kernel being built (REDWOOD_KERNEL, see BoardConfig.mk)
+ifeq ($(strip $(REDWOOD_KERNEL)),)
+REDWOOD_KERNEL := 5.4
+endif
+$(foreach f,$(wildcard $(LOCAL_PATH)/rootdir/kernel-$(REDWOOD_KERNEL)/etc/init/*.rc),\
+    $(eval PRODUCT_COPY_FILES += $(f):$(TARGET_COPY_OUT_VENDOR)/etc/init/$(notdir $f)))
+$(foreach f,$(wildcard $(LOCAL_PATH)/rootdir/kernel-$(REDWOOD_KERNEL)/bin/*.sh),\
+    $(eval PRODUCT_COPY_FILES += $(f):$(TARGET_COPY_OUT_VENDOR)/bin/$(notdir $f)))
+
 # RIL
 PRODUCT_PACKAGES += \
     android.hardware.radio-service.compat

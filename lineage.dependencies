@@ -4,6 +4,24 @@
     "target_path": "kernel/xiaomi/redwood"
   },
   {
+    "remote": "github",
+    "repository": "Suvkernel/redwood-6.18-kernel",
+    "target_path": "kernel/xiaomi/redwood-6.18",
+    "branch": "main"
+  },
+  {
+    "remote": "github",
+    "repository": "Suvkernel/redwood-6.18-modules",
+    "target_path": "kernel/xiaomi/redwood-6.18-modules",
+    "branch": "main"
+  },
+  {
+    "remote": "github",
+    "repository": "Suvkernel/redwood-6.18-devicetrees",
+    "target_path": "kernel/xiaomi/redwood-6.18-devicetrees",
+    "branch": "main"
+  },
+  {
     "repository": "android_hardware_xiaomi",
     "target_path": "hardware/xiaomi"
   },
