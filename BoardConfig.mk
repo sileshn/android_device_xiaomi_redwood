@@ -175,7 +175,7 @@ TARGET_KERNEL_HEADERS_SOURCE := $(DEVICE_PATH)/kernel-headers
 # Suvkernel's out-of-tree vendor modules (redwood-6.18-modules) and
 # sched-walt, built by its own bringup scripts
 TARGET_KERNEL_EXT_MODULE_ROOT := $(DEVICE_PATH)/kernel
-TARGET_KERNEL_EXT_MODULES := suvkernel-modules
+TARGET_KERNEL_EXT_MODULES := modules-6.18
 
 # The SoC dtb is the one the Suvkernel prebuilts ship; redwood's overlay is
 # built from redwood-6.18-devicetrees

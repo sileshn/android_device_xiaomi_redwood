@@ -22,7 +22,7 @@ SUV_KERNEL := $(abspath $(KERNEL_SRC))
 SUV_KOUT := $(abspath $(O))
 SUV_MODULES := $(abspath $(SUV_KERNEL)/../redwood-6.18-modules)
 SUV_LIST := $(SUV_KERNEL)/redwood/modules.list
-SUV_R := $(abspath $(SUV_KOUT)/../SUVKERNEL_OBJ)
+SUV_R := $(abspath $(SUV_KOUT)/../MODULES_6.18_OBJ)
 SUV_JOBS := $(shell getconf _NPROCESSORS_ONLN)
 SUV_CLANG := $(patsubst %/,%,$(dir $(shell command -v clang)))
 
@@ -55,7 +55,7 @@ modules:
 	ln -sfn $(SUV_MODULES) $(SUV_R)/redwood-6.18-modules
 	ln -sfn $(SUV_KOUT) $(SUV_R)/out
 	set -e; for s in vendor618 data618 wlan618 misc618 redwood618; do \
-		echo "Suvkernel: build-$$s.sh"; \
+		echo "redwood 6.18: build-$$s.sh"; \
 		$(SUV_SCRIPT) $(SUV_MODULES)/bringup/build-$$s.sh; \
 	done
 	@# sched-walt builds against a copy of the kernel config with SCHED_WALT=m
@@ -78,7 +78,7 @@ modules:
 		[ -n "$$(find $(SUV_R)/vb $(SUV_KOUT) -name $$f -print -quit)" ] || missing="$$missing $$f"; \
 	done; \
 	if [ -n "$$missing" ]; then \
-		echo "ERROR: Suvkernel modules were not built:$$missing" >&2; \
+		echo "ERROR: redwood 6.18 modules were not built:$$missing" >&2; \
 		echo "Look for errors in $(SUV_R)/vb/*.log and $(SUV_R)/vb/rw/*.log" >&2; \
 		exit 1; \
 	fi
@@ -105,8 +105,8 @@ modules_install:
 	n=$$(find $$d -name '*.ko' -type f | wc -l); \
 	want=$$(grep -c . $(SUV_LIST)); \
 	if [ "$$n" != "$$want" ]; then \
-		echo "ERROR: $$n modules installed, Suvkernel ships $$want. Missing:" >&2; \
+		echo "ERROR: $$n modules installed, modules.list has $$want. Missing:" >&2; \
 		comm -13 <(find $$d -name '*.ko' -type f -printf '%f\n' | sort) <(sort $(SUV_LIST)) >&2; \
 		exit 1; \
 	fi; \
-	echo "Suvkernel: $$n modules installed"
+	echo "redwood 6.18: $$n modules installed"

@@ -71,7 +71,7 @@ Kernel  | 5.4 (default) | 6.18
 Source  | `kernel/xiaomi/redwood` | `kernel/xiaomi/redwood-6.18` ([Suvkernel](https://github.com/Suvkernel), Linux 6.18 GKI with the CLO lahaina vendor drivers)
 Config  | `lahaina-qgki_defconfig` + `xiaomi_QGKI.config` + `redwood_QGKI.config` | `gki_defconfig vendor/redwood.config`
 Toolchain | clang r563880c | clang r596125 + Rust (`CONFIG_RUST`, Rust Binder)
-Modules | built in-tree | `kernel/xiaomi/redwood-6.18-modules`, built by `kernel/suvkernel-modules`, listed in the kernel's `redwood/modules.list` and `modules.load`
+Modules | built in-tree | `kernel/xiaomi/redwood-6.18-modules`, built by `kernel/modules-6.18`, listed in the kernel's `redwood/modules.list` and `modules.load`
 DTB / DTBO | from the kernel | `prebuilts/dtb`, `dtbo.img` from `kernel/xiaomi/redwood-6.18-devicetrees` (`kernel/dtbo.mk`)
 Kernel headers | from the kernel | the 5.4 UAPI in `kernel-headers`, so the 5.4 userspace and blobs work unchanged
 Init | `rootdir/kernel-5.4` | `rootdir/kernel-6.18`
