@@ -5,19 +5,19 @@
   },
   {
     "remote": "sileshn",
-    "repository": "redwood-6.18-kernel",
+    "repository": "android_kernel_xiaomi_redwood-6.18",
     "target_path": "kernel/xiaomi/redwood-6.18",
     "branch": "lineage-24"
   },
   {
     "remote": "sileshn",
-    "repository": "redwood-6.18-modules",
+    "repository": "android_kernel_xiaomi_redwood-6.18-modules",
     "target_path": "kernel/xiaomi/redwood-6.18-modules",
     "branch": "lineage-24"
   },
   {
     "remote": "sileshn",
-    "repository": "redwood-6.18-devicetrees",
+    "repository": "android_kernel_xiaomi_redwood-6.18-devicetrees",
     "target_path": "kernel/xiaomi/redwood-6.18-devicetrees",
     "branch": "lineage-24"
   },
