@@ -151,6 +151,14 @@ else
 TARGET_KERNEL_SOURCE := kernel/xiaomi/redwood-6.18
 TARGET_KERNEL_CONFIG := gki_defconfig vendor/redwood.config
 TARGET_KERNEL_CLANG_VERSION := r596125
+# The libclang of r596125 (LLVM 22) makes bindgen emit forward declared
+# structs as opaque records, so vendor/lineage probes for another one on every
+# build and picks r584948b's. Use that one directly; if it's missing, the
+# probe still runs.
+REDWOOD_KERNEL_LIBCLANG := prebuilts/clang/host/linux-x86/clang-r584948b/lib
+ifneq ($(wildcard $(REDWOOD_KERNEL_LIBCLANG)/libclang.so*),)
+TARGET_KERNEL_LIBCLANG_PATH := $(abspath $(REDWOOD_KERNEL_LIBCLANG))
+endif
 TARGET_KERNEL_CLANG_AUTOFDO_PROFILE := none
 TARGET_KERNEL_NO_GCC := true
 TARGET_KERNEL_ADDITIONAL_FLAGS := LOCALVERSION=
