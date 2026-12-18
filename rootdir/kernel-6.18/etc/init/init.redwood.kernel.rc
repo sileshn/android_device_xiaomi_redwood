@@ -4,6 +4,13 @@
 #
 # Only in 6.18 builds (REDWOOD_KERNEL=6.18)
 
+# mi_thermald caps the big cores from a 35 C skin reading, gold down to
+# 940 MHz, and the UI stutters. Don't let it go below these; the SoC's own
+# thermal limits still apply.
+on early-boot
+    write /sys/module/mi_thermal/parameters/gold_limit_floor 1651200
+    write /sys/module/mi_thermal/parameters/prime_limit_floor 1766400
+
 # Dolby sets debug.c2.use_dmabufheaps=1. 6.18 has the DMA-BUF heaps 5.4
 # lacked, so Codec2 then leaves ION, which the 32-bit QTI codecs need for
 # their buffers, and no video plays. Keep ION, as on 5.4.
