@@ -16,3 +16,15 @@ on early-boot
 on boot
     wait /sys/class/power_supply/usb/type
     restart vendor.health-default
+
+# The charger driver registers /sys/class/qcom-battery once the ADSP is up,
+# which can be after ueventd's coldboot, so its ueventd.rc modes don't always
+# apply. Then input_suspend stays root-only, the Lineage health HAL waits for
+# it forever, and the system server's watchdog kills it at the boot animation.
+# Set the modes here too, once the class exists.
+on boot
+    wait /sys/class/qcom-battery/input_suspend
+    chown system system /sys/class/qcom-battery/input_suspend
+    chmod 0660 /sys/class/qcom-battery/input_suspend
+    chown system system /sys/class/qcom-battery/reverse_chg_mode
+    chmod 0644 /sys/class/qcom-battery/reverse_chg_mode
