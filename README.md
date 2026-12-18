@@ -19,6 +19,26 @@ Battery | Non-removable 5000 mAh
 Display | 2400 x 1080 pixels, 6.67 inches
 Camera  | 108 MP main, 8 MP ultra-wide angle, 2 MP telemacro, 16 MP front
 
+## Dependencies
+
+`lineage.dependencies` takes these from Codeberg (`codeberg.org/sileshn`);
+ffmpeg still comes from LineageOS:
+
+Path | Repository | Branch
+:----|:-----------|:------
+`kernel/xiaomi/redwood` | `android_kernel_xiaomi_redwood` | `lineage-24`
+`kernel/xiaomi/redwood-6.18` | `android_kernel_xiaomi_redwood-6.18` | `lineage-24`
+`kernel/xiaomi/redwood-6.18-modules` | `android_kernel_xiaomi_redwood-6.18-modules` | `lineage-24`
+`kernel/xiaomi/redwood-6.18-devicetrees` | `android_kernel_xiaomi_redwood-6.18-devicetrees` | `lineage-24`
+`hardware/xiaomi` | `android_hardware_xiaomi` | `lineage-24.0`
+`external/ffmpeg` | LineageOS `android_external_ffmpeg` | default
+
+The manifest needs a remote named `codeberg` for them:
+
+```xml
+<remote name="codeberg" fetch="https://codeberg.org/sileshn" revision="lineage-24" />
+```
+
 ## Kernels
 
 This tree builds the ROM with one of two kernels. Export `REDWOOD_KERNEL`
