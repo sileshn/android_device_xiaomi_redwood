@@ -154,9 +154,6 @@ on boot
     write /dev/cpuset/camera-background/background/cpus 0-2
     write /dev/cpuset/camera-background/cpus 0-3
 
-    chown system /sys/devices/system/cpu/hyp_core_ctl/enable
-    chown system /sys/devices/system/cpu/hyp_core_ctl/hcc_min_freq
-
     chown system system /dev/cpuset/cgroup.procs
     chown system system /dev/cpuset/foreground/cgroup.procs
     chown system system /dev/cpuset/background/cgroup.procs
@@ -191,7 +188,6 @@ on charger
     start vendor.power_off_alarm
     setprop sys.usb.controller a600000.dwc3
     setprop sys.usb.configfs 1
-    write /sys/module/lpm_levels/parameters/sleep_disabled N
 
 service vendor.pd_mapper /vendor/bin/pd-mapper
     class core

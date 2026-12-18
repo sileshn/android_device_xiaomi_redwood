@@ -4,6 +4,26 @@
 #
 # Only in 5.4 builds (REDWOOD_KERNEL=5.4)
 
+# WALT's uclamp extensions, hyp_core_ctl, lpm_levels and the CDSP and SLPI
+# loaders are 5.4 only
+on init
+    write /dev/cpuctl/foreground/cpu.uclamp.sched_boost_no_override 1
+    write /dev/cpuctl/top-app/cpu.uclamp.sched_boost_no_override 1
+    write /dev/cpuctl/background/cpu.uclamp.colocate 0
+    write /dev/cpuctl/foreground/cpu.uclamp.colocate 0
+    write /dev/cpuctl/top-app/cpu.uclamp.colocate 1
+
+on early-boot
+    write /sys/kernel/boot_cdsp/boot 1
+    write /sys/kernel/boot_slpi/boot 1
+
+on boot
+    chown system /sys/devices/system/cpu/hyp_core_ctl/enable
+    chown system /sys/devices/system/cpu/hyp_core_ctl/hcc_min_freq
+
+on charger
+    write /sys/module/lpm_levels/parameters/sleep_disabled N
+
 # 6.18 runs the QRTR name service in the kernel
 service vendor.qrtr-ns /vendor/bin/qrtr-ns -f
     class core
