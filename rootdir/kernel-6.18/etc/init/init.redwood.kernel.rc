@@ -11,6 +11,12 @@ on early-boot
     write /sys/module/mi_thermal/parameters/gold_limit_floor 1651200
     write /sys/module/mi_thermal/parameters/prime_limit_floor 1766400
 
+# icnss's WLAN enable delay, as Suvkernel's and AOSPA's 6.18 trees set it. It
+# has to be in before init.vendor.wlan.rc boots the WPSS, which this file's
+# name sorts ahead of.
+on early-boot
+    write /sys/kernel/icnss/wlan_en_delay 1000
+
 # Dolby sets debug.c2.use_dmabufheaps=1. 6.18 has the DMA-BUF heaps 5.4
 # lacked, so Codec2 then leaves ION, which the 32-bit QTI codecs need for
 # their buffers, and no video plays. Keep ION, as on 5.4.
