@@ -1,29 +1,33 @@
 [
   {
+    "remote": "codeberg",
     "repository": "android_kernel_xiaomi_redwood",
-    "target_path": "kernel/xiaomi/redwood"
+    "target_path": "kernel/xiaomi/redwood",
+    "branch": "lineage-24"
   },
   {
-    "remote": "sileshn",
+    "remote": "codeberg",
     "repository": "android_kernel_xiaomi_redwood-6.18",
     "target_path": "kernel/xiaomi/redwood-6.18",
     "branch": "lineage-24"
   },
   {
-    "remote": "sileshn",
+    "remote": "codeberg",
     "repository": "android_kernel_xiaomi_redwood-6.18-modules",
     "target_path": "kernel/xiaomi/redwood-6.18-modules",
     "branch": "lineage-24"
   },
   {
-    "remote": "sileshn",
+    "remote": "codeberg",
     "repository": "android_kernel_xiaomi_redwood-6.18-devicetrees",
     "target_path": "kernel/xiaomi/redwood-6.18-devicetrees",
     "branch": "lineage-24"
   },
   {
+    "remote": "codeberg",
     "repository": "android_hardware_xiaomi",
-    "target_path": "hardware/xiaomi"
+    "target_path": "hardware/xiaomi",
+    "branch": "lineage-24.0"
   },
   {
     "repository": "android_external_ffmpeg",
