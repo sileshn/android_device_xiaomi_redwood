@@ -355,8 +355,16 @@ PRODUCT_PACKAGES += \
     libqti-perfd-client
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/power/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json \
+    $(LOCAL_PATH)/configs/power/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
+
+# 6.18 has other frequency tables and no WALT, see configs/power/kernel-6.18
+ifeq ($(REDWOOD_KERNEL),6.18)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/power/kernel-6.18/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
+else
+PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/power/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
+endif
 
 # PowerShare
 ifeq ($(TARGET_HAS_POWERSHARE),true)
