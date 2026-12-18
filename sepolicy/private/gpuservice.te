@@ -1,0 +1,2 @@
+# gpuservice stats the gpuWork BPF map before it opens it
+allow gpuservice fs_bpf:file getattr;

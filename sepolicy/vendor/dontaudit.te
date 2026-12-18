@@ -1,3 +1,6 @@
 dontaudit {
   hal_camera_default
 } default_prop:file r_file_perms;
+
+# The diag HAL is only labelled and run on debug builds
+dontaudit vendor_dpmd default_android_hwservice:hwservice_manager find;
