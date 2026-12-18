@@ -34,7 +34,7 @@ function configure_zram_parameters() {
 	# Zram disk: 75% of RAM, in MB to avoid 32 bit overflow
 	let zRamSizeMB="$MemTotal * 3 / 4 / 1024"
 
-	# lz4kd where the kernel has it (5.4), lz4 otherwise (6.18)
+	# lz4kd where the kernel has it, lz4 otherwise
 	echo lz4kd > /sys/block/zram0/comp_algorithm 2>/dev/null || \
 		echo lz4 > /sys/block/zram0/comp_algorithm
 
