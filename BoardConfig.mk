@@ -216,6 +216,10 @@ BOARD_KERNEL_CMDLINE += deferred_probe_timeout=30 fw_devlink.sync_state=timeout
 # doesn't have; fall back to nlmsg_read/nlmsg_write for those
 BOARD_KERNEL_CMDLINE += redwood.nlmsg_legacy
 
+# Turn a soft or hard CPU lockup into a panic, and a panic into a reboot
+# after 5 seconds, instead of a frozen phone that needs the power key
+BOARD_KERNEL_CMDLINE += softlockup_panic=1 nmi_watchdog=panic panic=5
+
 # Kernel modules: every module Suvkernel ships goes in the vendor ramdisk,
 # and first stage init loads them in its order
 BOOT_KERNEL_MODULES := $(strip $(shell cat $(TARGET_KERNEL_SOURCE)/redwood/modules.list))
