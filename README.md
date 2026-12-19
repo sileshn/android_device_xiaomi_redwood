@@ -89,13 +89,13 @@ The zip is named after its kernel: `lineage-24.0-<date>-UNOFFICIAL-<5.4|6.18>-re
 Kernel  | 5.4 (default) | 6.18
 -------:|:--------------|:-----
 Source  | `kernel/xiaomi/redwood` | `kernel/xiaomi/redwood-6.18` ([Suvkernel](https://github.com/Suvkernel), Linux 6.18 GKI with the CLO lahaina vendor drivers)
-Config  | `lahaina-qgki_defconfig` + `xiaomi_QGKI.config` + `redwood_QGKI.config` | `gki_defconfig vendor/redwood.config`
+Config  | `lahaina-qgki_defconfig` + `xiaomi_QGKI.config` + `redwood_QGKI.config` + `redwood_[no]root_QGKI.config` | `gki_defconfig vendor/redwood.config vendor/redwood-[no]root.config`
 Toolchain | clang r563880c | clang r596125 + Rust (`CONFIG_RUST`, Rust Binder)
 Modules | built in-tree | `kernel/xiaomi/redwood-6.18-modules`, built by `kernel/modules-6.18`, listed in the kernel's `redwood/modules.list` and `modules.load`
 DTB / DTBO | from the kernel | `prebuilts/dtb`, `dtbo.img` from `kernel/xiaomi/redwood-6.18-devicetrees` (`kernel/dtbo.mk`)
 Kernel headers | from the kernel | the 5.4 UAPI in `kernel-headers`, so the 5.4 userspace and blobs work unchanged
 Init | `rootdir/kernel-5.4` | `rootdir/kernel-6.18`
-Root | KernelSU + SUSFS | KernelSU + SUSFS
+Root (`TARGET_USES_ROOT_KERNELSU`) | KernelSU + SUSFS + NoMount + VPNHide | KernelSU + SUSFS + NoMount
 
 Both kernels share the rest of the tree: the stock blobs, the sm8350 HALs, the
 legacy (non-AudioReach) audio and sepolicy. For 6.18 the tree also:
@@ -107,8 +107,13 @@ legacy (non-AudioReach) audio and sepolicy. For 6.18 the tree also:
 
 ## Root
 
-Both kernels ship with KernelSU and SUSFS built in, so the ROM is rooted out
-of the box:
+Both kernels ship with KernelSU, SUSFS and NoMount built in (and VPNHide on
+5.4), so the ROM is rooted out of the box. To build without them, export
+`TARGET_USES_ROOT_KERNELSU=false` before `breakfast`; the kernel is then
+configured with `redwood_noroot_QGKI.config` (5.4) or `redwood-noroot.config`
+(6.18) instead of the root fragment.
+
+With root built in:
 
 - Don't patch or flash the boot image, and don't flash Magisk, APatch, another
   KernelSU build or a root-providing kernel over it. That replaces the built-in

@@ -114,6 +114,20 @@ ifeq ($(filter 5.4 6.18,$(REDWOOD_KERNEL)),)
 $(error REDWOOD_KERNEL must be 5.4 or 6.18, not "$(REDWOOD_KERNEL)")
 endif
 
+# Built-in root (KernelSU, SUSFS, NoMount, and VPNHide on 5.4): on unless
+# TARGET_USES_ROOT_KERNELSU=false is exported before lunch.
+ifeq ($(strip $(TARGET_USES_ROOT_KERNELSU)),)
+TARGET_USES_ROOT_KERNELSU := true
+endif
+ifeq ($(filter true false,$(TARGET_USES_ROOT_KERNELSU)),)
+$(error TARGET_USES_ROOT_KERNELSU must be true or false, not "$(TARGET_USES_ROOT_KERNELSU)")
+endif
+ifeq ($(TARGET_USES_ROOT_KERNELSU),true)
+REDWOOD_ROOT_CONFIG := root
+else
+REDWOOD_ROOT_CONFIG := noroot
+endif
+
 BOARD_KERNEL_CMDLINE += \
     androidboot.hardware=qcom \
     androidboot.init_fatal_reboot_target=recovery \
@@ -130,6 +144,7 @@ TARGET_KERNEL_CLANG_VERSION := r563880c
 TARGET_KERNEL_SOURCE := kernel/xiaomi/redwood
 TARGET_KERNEL_CONFIG := vendor/lahaina-qgki_defconfig vendor/debugfs.config vendor/xiaomi_QGKI.config
 TARGET_KERNEL_CONFIG += vendor/redwood_QGKI.config
+TARGET_KERNEL_CONFIG += vendor/redwood_$(REDWOOD_ROOT_CONFIG)_QGKI.config
 
 BOARD_KERNEL_CMDLINE += \
     loop.max_part=7 \
@@ -150,6 +165,7 @@ else
 # CONFIG_RUST, and ashmem and the Rust Binder go with it.
 TARGET_KERNEL_SOURCE := kernel/xiaomi/redwood-6.18
 TARGET_KERNEL_CONFIG := gki_defconfig vendor/redwood.config
+TARGET_KERNEL_CONFIG += vendor/redwood-$(REDWOOD_ROOT_CONFIG).config
 TARGET_KERNEL_CLANG_VERSION := r596125
 # The libclang of r596125 (LLVM 22) makes bindgen emit forward declared
 # structs as opaque records, so vendor/lineage probes for another one on every
