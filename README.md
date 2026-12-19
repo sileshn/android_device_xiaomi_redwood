@@ -105,6 +105,18 @@ legacy (non-AudioReach) audio and sepolicy. For 6.18 the tree also:
 - falls back to lz4 for zram, 6.18 has no lz4kd
 - drops the `ro.bpf.kver_override` that 5.4 needs
 
+## Root
+
+Both kernels ship with KernelSU and SUSFS built in, so the ROM is rooted out
+of the box:
+
+- Don't patch or flash the boot image, and don't flash Magisk, APatch, another
+  KernelSU build or a root-providing kernel over it. That replaces the built-in
+  KernelSU, and an unsupported kernel can stop the ROM from booting.
+- Just install a KernelSU manager app (e.g. KowSU or the official KernelSU
+  manager) to grant root and manage modules. The KernelSU Next manager doesn't
+  work with it.
+
 ## Device picture
 
 ![Poco X5 Pro 5G/Redmi Note 12 Pro Speed](https://fdn2.gsmarena.com/vv/bigpic/xiaomi-poco-x5-pro-5g.jpg "Poco X5 Pro 5G/Redmi Note 12 Pro Speed")
