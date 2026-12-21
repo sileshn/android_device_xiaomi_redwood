@@ -21,6 +21,10 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 $(call inherit-product, hardware/qcom-caf/common/common.mk)
 
 # MiuiCamera
+# Use the Nezha camera, unless another one is picked in the environment.
+ifeq ($(filter true,$(TARGET_USES_REDWOOD_CAMERA) $(TARGET_USES_HONGKONG_CAMERA)),)
+TARGET_USES_NEZHA_CAMERA ?= true
+endif
 $(call inherit-product-if-exists, vendor/xiaomi/redwood-miuicamera/common.mk)
 
 # Xiaomi apps
