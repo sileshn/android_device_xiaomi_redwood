@@ -60,7 +60,7 @@
     <string-array name="dolby_dialogue_entries">
         <item>@string/dolby_off</item>
         <item>@string/dolby_low</item>
-        <item>@string/dolby_medium</item>
+        <item>@string/dolby_medium_short</item>
         <item>@string/dolby_high</item>
         <item>@string/dolby_max</item>
     </string-array>
@@ -75,7 +75,7 @@
 
     <string-array name="dolby_stereo_entries">
         <item>@string/dolby_low</item>
-        <item>@string/dolby_medium</item>
+        <item>@string/dolby_medium_short</item>
         <item>@string/dolby_high</item>
         <item>@string/dolby_max</item>
     </string-array>

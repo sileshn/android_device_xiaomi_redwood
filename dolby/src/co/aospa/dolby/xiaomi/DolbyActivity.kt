@@ -7,18 +7,34 @@
 package co.aospa.dolby.xiaomi
 
 import android.os.Bundle
-import co.aospa.dolby.xiaomi.preference.DolbySettingsFragment
-import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
-import com.android.settingslib.collapsingtoolbar.R
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import co.aospa.dolby.xiaomi.geq.ui.EqualizerViewModel
+import co.aospa.dolby.xiaomi.ui.DolbyApp
+import co.aospa.dolby.xiaomi.ui.DolbyTheme
+import co.aospa.dolby.xiaomi.ui.DolbyViewModel
 
-private const val TAG = "DolbyActivity"
+class DolbyActivity : ComponentActivity() {
 
-class DolbyActivity : CollapsingToolbarBaseActivity() {
+    private val viewModel: DolbyViewModel by viewModels()
+    private val eqViewModel: EqualizerViewModel by viewModels { EqualizerViewModel.Factory }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        fragmentManager.beginTransaction()
-                .replace(R.id.content_frame, DolbySettingsFragment(), TAG)
-                .commit()
+        setContent {
+            DolbyTheme {
+                DolbyApp(viewModel, eqViewModel)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Settings may have changed while we were away
+        viewModel.refresh()
+        eqViewModel.reload()
     }
 }

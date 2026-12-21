@@ -17,6 +17,8 @@ import android.util.Log
 import androidx.preference.PreferenceManager
 import co.aospa.dolby.xiaomi.DolbyConstants.Companion.dlog
 import co.aospa.dolby.xiaomi.DolbyConstants.DsParam
+import co.aospa.dolby.xiaomi.apps.AppProfileStore
+import co.aospa.dolby.xiaomi.apps.AppProfileSwitcher
 import co.aospa.dolby.xiaomi.R
 
 internal class DolbyController private constructor(
@@ -27,6 +29,15 @@ internal class DolbyController private constructor(
     private val handler = Handler(context.mainLooper)
     private val stereoWideningSupported =
         context.getResources().getBoolean(R.bool.dolby_stereo_widening_supported)
+    private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+
+    // Per-app profiles: the profile of the app in the foreground, if it has one.
+    // It overrides the user's profile without being persisted.
+    val appProfiles = AppProfileStore(context)
+    private var appProfile: Int? = null
+    private val appProfileSwitcher = AppProfileSwitcher { packageName ->
+        applyAppProfile(packageName?.let { appProfiles.get(it) })
+    }
 
     // Restore current profile on every media session
     private val playbackCallback = object : AudioPlaybackCallback() {
@@ -77,6 +88,7 @@ internal class DolbyController private constructor(
             checkEffect()
             dolbyEffect.dsOn = value
             registerCallbacks = value
+            updateAppProfileSwitcher()
             if (value)
                 setCurrentProfile()
         }
@@ -100,7 +112,6 @@ internal class DolbyController private constructor(
         dlog(TAG, "onBootCompleted")
 
         // Restore our main settings
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         dsOn = prefs.getBoolean(DolbyConstants.PREF_ENABLE, true)
 
         context.resources.getStringArray(R.array.dolby_profile_values)
@@ -170,15 +181,62 @@ internal class DolbyController private constructor(
         }
     }
 
+    // The profile the user picked, as opposed to one applied for the foreground app
+    val userProfile: Int
+        get() = prefs.getString(DolbyConstants.PREF_PROFILE, "0" /*dynamic*/)!!.toInt()
+
     private fun setCurrentProfile() {
-        dlog(TAG, "setCurrentProfile")
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        profile = prefs.getString(DolbyConstants.PREF_PROFILE, "0" /*dynamic*/)!!.toInt()
+        dlog(TAG, "setCurrentProfile: appProfile=$appProfile")
+        profile = appProfile ?: userProfile
     }
+
+    fun setProfileAndPersist(profile: Int) {
+        dlog(TAG, "setProfileAndPersist: $profile")
+        prefs.edit()
+            .putString(DolbyConstants.PREF_PROFILE, profile.toString())
+            .apply()
+        appProfile = null
+        this.profile = profile
+    }
+
+    val appProfilesEnabled: Boolean
+        get() = prefs.getBoolean(DolbyConstants.PREF_APP_PROFILES, false)
+
+    fun setAppProfilesEnabled(enabled: Boolean) {
+        dlog(TAG, "setAppProfilesEnabled: $enabled")
+        prefs.edit()
+            .putBoolean(DolbyConstants.PREF_APP_PROFILES, enabled)
+            .apply()
+        updateAppProfileSwitcher()
+    }
+
+    // Listen for foreground app changes only while dolby and per-app profiles are both on
+    private fun updateAppProfileSwitcher() {
+        val listen = registerCallbacks && appProfilesEnabled
+        appProfileSwitcher.listening = listen
+        if (!listen) applyAppProfile(null)
+    }
+
+    private fun applyAppProfile(profile: Int?) {
+        if (appProfile == profile) return
+        dlog(TAG, "applyAppProfile: $profile")
+        appProfile = profile
+        if (registerCallbacks) {
+            setCurrentProfile()
+            profileListeners.forEach { it() }
+        }
+    }
+
+    // Lets the UI follow profile changes made for the foreground app
+    private val profileListeners = mutableSetOf<() -> Unit>()
+
+    fun addProfileListener(listener: () -> Unit) = profileListeners.add(listener)
+
+    fun removeProfileListener(listener: () -> Unit) = profileListeners.remove(listener)
 
     fun setDsOnAndPersist(dsOn: Boolean) {
         this.dsOn = dsOn
-        PreferenceManager.getDefaultSharedPreferences(context).edit()
+        prefs.edit()
             .putBoolean(DolbyConstants.PREF_ENABLE, dsOn)
             .apply()
     }

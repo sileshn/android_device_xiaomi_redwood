@@ -26,14 +26,13 @@ class EqualizerRepository(
     private val dolbyController by lazy { DolbyController.getInstance(context) }
 
     // Preset is saved as a string of comma separated gains in SharedPreferences
-    // and is unique to each profile ID
-    private val profile = dolbyController.profile
-    private val profileSharedPrefs by lazy {
-        context.getSharedPreferences(
-            "profile_$profile",
+    // and is unique to each profile ID. The profile can change while the UI is open,
+    // so look it up every time.
+    private val profileSharedPrefs
+        get() = context.getSharedPreferences(
+            "profile_${dolbyController.profile}",
             Context.MODE_PRIVATE
         )
-    }
 
     private val presetsSharedPrefs by lazy {
         context.getSharedPreferences(
@@ -114,6 +113,13 @@ class EqualizerRepository(
             .apply()
     }
 
+    suspend fun addPresets(presets: List<Preset>) = withContext(Dispatchers.IO) {
+        dlog(TAG, "addPresets(${presets.size})")
+        presetsSharedPrefs.edit().apply {
+            presets.forEach { putString(it.name, serializeGains(it.bandGains)) }
+        }.apply()
+    }
+
     suspend fun removePreset(preset: Preset) = withContext(Dispatchers.IO) {
         dlog(TAG, "removePreset($preset)")
         presetsSharedPrefs.edit()
@@ -121,8 +127,8 @@ class EqualizerRepository(
             .apply()
     }
 
-    private companion object {
-        const val TAG = "EqRepository"
+    companion object {
+        private const val TAG = "EqRepository"
 
         val tenBandFreqs = intArrayOf(
             32,
@@ -137,7 +143,7 @@ class EqualizerRepository(
             16000
         )
 
-        fun deserializeGains(bandGains: String): List<BandGain> {
+        private fun deserializeGains(bandGains: String): List<BandGain> {
             val gains: List<Int> =
                 bandGains.split(",").runCatching {
                     require(size == 20) {
@@ -159,14 +165,14 @@ class EqualizerRepository(
             }
         }
 
-        fun serializeGains(bandGains: List<BandGain>): String {
+        private fun serializeGains(bandGains: List<BandGain>): String {
             return bandGains.map { it.gain }
                 .tenToTwentyBandGains()
                 .joinToString(",")
         }
 
         // we show only 10 bands in UI however backend requires 20 bands
-        fun List<Int>.tenToTwentyBandGains() =
+        private fun List<Int>.tenToTwentyBandGains() =
             List<Int>(20) { index ->
                 if (index % 2 == 1 && index < 19) {
                     // every odd element is the average of its surrounding elements
@@ -176,7 +182,7 @@ class EqualizerRepository(
                 }
             }
 
-        fun List<Int>.twentyToTenBandGains() =
+        private fun List<Int>.twentyToTenBandGains() =
             // skip every odd element
             filterIndexed { index, _ -> index % 2 == 0 }
     }

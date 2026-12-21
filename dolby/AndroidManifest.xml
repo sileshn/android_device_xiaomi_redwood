@@ -46,17 +46,6 @@
                        android:value="content://co.aospa.dolby.xiaomi.summary/dolby" />
         </activity>
 
-        <activity
-            android:name=".geq.EqualizerActivity"
-            android:label="@string/dolby_preset"
-            android:theme="@style/Theme.SubSettingsBase"
-            android:exported="true" >
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-
         <provider
             android:name=".SummaryProvider"
             android:authorities="co.aospa.dolby.xiaomi.summary">

@@ -8,12 +8,10 @@
     <!-- Dolby Atmos -->
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_enable">Use Dolby Atmos</string>
-    <string name="dolby_profile_title">Choose a profile</string>
-    <string name="dolby_preset">Graphic equalizer</string>
     <string name="dolby_off">Off</string>
     <string name="dolby_on">On</string>
     <string name="dolby_low">Low</string>
-    <string name="dolby_medium">Medium</string>
+    <string name="dolby_medium_short">Med</string>
     <string name="dolby_high">High</string>
     <string name="dolby_max">Max</string>
     <string name="dolby_unknown">Unknown</string>
@@ -28,7 +26,6 @@
     <string name="dolby_stereo_widening">Stereo widening</string>
     <string name="dolby_volume_leveler">Volume leveler</string>
     <string name="dolby_reset_profile">Reset to defaults</string>
-    <string name="dolby_reset_profile_toast">Reset settings for the %1$s profile</string>
 
     <!-- Dolby profiles -->
     <string name="dolby_profile_dynamic">Dynamic</string>
@@ -51,7 +48,6 @@
     <string name="dolby_preset_metal">Metal</string>
 
     <!-- Dolby equalizer UI -->
-    <string name="dolby_geq_slider_label_gain">Gain</string>
     <string name="dolby_geq_preset">Preset</string>
     <string name="dolby_geq_preset_name">Preset name</string>
     <string name="dolby_geq_new_preset">New preset</string>
@@ -68,5 +64,77 @@
     <string name="dolby_balanced">Balanced</string>
     <string name="dolby_warm">Warm</string>
     <string name="dolby_detailed">Detailed</string>
+
+    <!-- Dolby UI -->
+    <string name="dolby_page_home">Home</string>
+    <string name="dolby_page_equalizer">Equalizer</string>
+    <string name="dolby_page_advanced">Advanced</string>
+    <string name="dolby_home_summary">Spatial sound and audio enhancement</string>
+    <string name="dolby_on_dot_profile">On · %1$s</string>
+    <string name="dolby_output_speaker">Speaker</string>
+    <string name="dolby_output_headphones">Headphones</string>
+    <string name="dolby_profile_dynamic_summary">Adapts to what\'s playing</string>
+    <string name="dolby_reset_profile_prompt">Reset all settings of the %1$s profile to defaults?</string>
+    <string name="dolby_more_options">More options</string>
+    <string name="dolby_back">Back</string>
+
+    <!-- Equalizer page -->
+    <string name="dolby_equalizer_summary">10-band graphic equalizer</string>
+    <string name="dolby_equalizer_summary_profile">10-band graphic equalizer · %1$s profile</string>
+    <string name="dolby_eq_save">Save</string>
+    <string name="dolby_eq_share">Share</string>
+    <string name="dolby_eq_import">Import presets</string>
+    <string name="dolby_eq_export">Export presets</string>
+    <string name="dolby_eq_exported">Presets exported</string>
+    <string name="dolby_eq_export_failed">Couldn\'t export presets</string>
+    <string name="dolby_eq_export_empty">No saved presets to export</string>
+    <string name="dolby_eq_import_failed">Not a preset file</string>
+    <plurals name="dolby_eq_imported">
+        <item quantity="one">Imported %1$d preset</item>
+        <item quantity="other">Imported %1$d presets</item>
+    </plurals>
+    <string name="dolby_eq_view_curve">Curve</string>
+    <string name="dolby_eq_view_sliders">Sliders</string>
+    <string name="dolby_eq_curve_hint">Drag a point to adjust</string>
+    <string name="dolby_eq_sliders_hint">Drag a slider to adjust</string>
+    <string name="dolby_eq_selected_band">Selected band</string>
+
+    <!-- AutoEQ -->
+    <string name="dolby_autoeq">AutoEQ</string>
+    <string name="dolby_autoeq_summary">Correction curves for your headphones</string>
+    <string name="dolby_autoeq_search">Search headphones</string>
+    <string name="dolby_autoeq_no_results">No headphones found</string>
+    <string name="dolby_autoeq_credit">Curves from the AutoEq project by Jaakko Pasanen, saved as a preset</string>
+    <string name="dolby_autoeq_apply">Apply</string>
+
+    <!-- Advanced page -->
+    <string name="dolby_advanced_summary">Enhancements for the current profile</string>
+    <string name="dolby_advanced_summary_profile">Enhancements for the %1$s profile</string>
+    <string name="dolby_bass_enhancer_summary">Fuller low end</string>
+    <string name="dolby_volume_leveler_summary">Keeps loudness consistent</string>
+    <string name="dolby_dialogue_enhancer_summary">Makes speech clearer</string>
+    <string name="dolby_spk_virtualizer_summary">Wider sound from the speakers</string>
+    <string name="dolby_hp_virtualizer_summary">Surround sound in headphones</string>
+    <string name="dolby_stereo_widening_summary">How wide the stereo image is</string>
+    <string name="dolby_spatial_headphones_note">Headphone virtualization and stereo widening appear when headphones are connected.</string>
+    <string name="dolby_advanced_footer">Settings are saved per profile. Switching profiles restores their own enhancements.</string>
+
+    <!-- Per-app profiles -->
+    <string name="dolby_app_profiles">Per-app profiles</string>
+    <string name="dolby_app_profiles_none">On · no apps added</string>
+    <plurals name="dolby_app_profiles_count">
+        <item quantity="one">On · %1$d app switches automatically</item>
+        <item quantity="other">On · %1$d apps switch automatically</item>
+    </plurals>
+    <string name="dolby_app_profiles_switch">Switch automatically</string>
+    <string name="dolby_app_profiles_switch_summary">Applies an app\'s profile while it\'s open, then returns to %1$s</string>
+    <string name="dolby_app_profiles_dolby_off">Apps switch profiles only while Dolby Atmos is on.</string>
+    <string name="dolby_app_profiles_apps">Apps</string>
+    <string name="dolby_app_profiles_empty">Add an app to give it its own profile.</string>
+    <string name="dolby_app_profiles_switches_to">Switches to</string>
+    <string name="dolby_app_profiles_add">Add app</string>
+    <string name="dolby_app_profiles_add_confirm">Add</string>
+    <string name="dolby_app_profiles_remove">Remove</string>
+    <string name="dolby_app_profiles_search">Search apps</string>
 
 </resources>
