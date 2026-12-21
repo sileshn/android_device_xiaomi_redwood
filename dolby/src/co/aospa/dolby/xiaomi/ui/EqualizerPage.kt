@@ -47,6 +47,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import co.aospa.dolby.xiaomi.DolbyConstants
+import androidx.preference.PreferenceManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -95,12 +98,17 @@ fun EqualizerPage(
     presets: List<Preset>,
     actions: EqualizerActions,
 ) {
+    val context = LocalContext.current
     val committed = preset.bandGains.map { it.gain }
     val bands = preset.bandGains.map { it.band }
     // Gains while dragging; written to the effect when the drag ends
     var live by remember(committed) { mutableStateOf(committed) }
     var selected by rememberSaveable { mutableIntStateOf(5) }
-    var curveView by rememberSaveable { mutableStateOf(true) }
+    // Remember curve or sliders across pages and app restarts
+    val prefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
+    var curveView by remember {
+        mutableStateOf(prefs.getBoolean(DolbyConstants.PREF_EQ_CURVE_VIEW, true))
+    }
 
     val onSelect: (Int) -> Unit = { selected = it }
     val onLive: (Int, Int) -> Unit = { i, g ->
@@ -125,7 +133,10 @@ fun EqualizerPage(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             PresetCard(enabled, preset, presets, actions)
-            ViewModeSwitch(curveView, enabled) { curveView = it }
+            ViewModeSwitch(curveView, enabled) {
+                curveView = it
+                prefs.edit().putBoolean(DolbyConstants.PREF_EQ_CURVE_VIEW, it).apply()
+            }
             Surface(
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,

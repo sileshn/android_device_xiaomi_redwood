@@ -249,7 +249,7 @@ private fun ProfileCard(
             )
         }
         profiles.filterKeys { it != 0 }.toList().chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (profile, name) ->
                     ProfileTile(
                         profile = profile,
@@ -285,12 +285,12 @@ private fun ProfileTile(
         if (selected) colors.onPrimaryContainer else colors.onSurface, label = "tile_content"
     )
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(18.dp),
         color = container,
         contentColor = content,
         border = if (selected) BorderStroke(2.dp, colors.primary) else null,
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(18.dp))
             .selectable(
             selected = selected,
             enabled = enabled,
@@ -299,42 +299,41 @@ private fun ProfileTile(
         ),
     ) {
         Box {
-            val icon = @Composable {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Surface(
-                    shape = RoundedCornerShape(if (selected) 20.dp else 14.dp),
+                    shape = RoundedCornerShape(if (selected) 16.dp else 11.dp),
                     color = if (selected) colors.primary else colors.surfaceContainer,
                     contentColor = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.size(32.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(painterResource(profileIcon(profile)), contentDescription = null)
+                        Icon(
+                            painterResource(profileIcon(profile)),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
                     }
                 }
-            }
-            if (subtitle != null) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    icon()
-                    Column {
-                        BoldText(name)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                    )
+                    if (subtitle != null) {
                         Text(
                             text = subtitle,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = content.copy(alpha = 0.8f),
                         )
                     }
                 }
-            } else {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    icon()
-                    BoldText(name)
-                }
+                // Keep the name clear of the check mark
+                if (selected) Spacer(Modifier.size(18.dp))
             }
             if (selected) {
                 Surface(
@@ -342,15 +341,15 @@ private fun ProfileTile(
                     color = colors.primary,
                     contentColor = colors.onPrimary,
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(12.dp)
-                        .size(22.dp),
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 10.dp)
+                        .size(18.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             painterResource(R.drawable.ic_ui_check),
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(12.dp),
                         )
                     }
                 }

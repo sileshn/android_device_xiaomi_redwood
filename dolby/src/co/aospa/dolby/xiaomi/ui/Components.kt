@@ -83,13 +83,13 @@ fun PageHeading(title: String, subtitle: String, modifier: Modifier = Modifier) 
 @Composable
 fun IconBadge(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(11.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = modifier.size(36.dp),
+        modifier = modifier.size(32.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -108,8 +108,8 @@ fun SectionCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -118,7 +118,7 @@ fun SectionCard(
                 IconBadge(icon)
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
                 trailing?.invoke(this)
@@ -213,12 +213,12 @@ fun ChoiceRow(
                 label = "choice_content",
             )
             Surface(
-                shape = RoundedCornerShape(if (isSelected) 24.dp else 18.dp),
+                shape = RoundedCornerShape(if (isSelected) 20.dp else 16.dp),
                 color = container,
                 contentColor = content,
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(if (isSelected) 24.dp else 18.dp))
+                    .clip(RoundedCornerShape(if (isSelected) 20.dp else 16.dp))
                     .selectable(
                         selected = isSelected,
                         enabled = enabled,
@@ -228,18 +228,22 @@ fun ChoiceRow(
             ) {
                 Column(
                     modifier = Modifier.padding(
-                        vertical = if (choice.icon != null) 12.dp else 10.dp,
+                        vertical = 9.dp,
                         horizontal = 2.dp,
                     ),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     choice.icon?.let {
-                        Icon(painterResource(it), contentDescription = null)
+                        Icon(
+                            painterResource(it),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
                     }
                     Text(
                         text = choice.label,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelMedium,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                     )

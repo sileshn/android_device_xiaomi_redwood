@@ -40,6 +40,7 @@ class DolbyConstants {
         const val PREF_VOLUME = "dolby_volume"
         const val PREF_RESET = "dolby_reset"
         const val PREF_APP_PROFILES = "dolby_app_profiles"
+        const val PREF_EQ_CURVE_VIEW = "dolby_eq_curve_view"
 
         val PROFILE_SPECIFIC_PREFS = setOf(
             PREF_PRESET,
