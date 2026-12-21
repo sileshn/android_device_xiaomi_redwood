@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -284,6 +285,7 @@ fun Waveform(
     barColor: Color,
     accentColor: Color,
     modifier: Modifier = Modifier,
+    height: Dp = 64.dp,
     bars: Int = 28,
 ) {
     val phase = if (active) {
@@ -296,7 +298,7 @@ fun Waveform(
         )
         value
     } else 0f
-    Canvas(modifier = modifier.height(64.dp)) {
+    Canvas(modifier = modifier.height(height)) {
         val slot = size.width / bars
         val barWidth = slot * 0.6f
         for (i in 0 until bars) {

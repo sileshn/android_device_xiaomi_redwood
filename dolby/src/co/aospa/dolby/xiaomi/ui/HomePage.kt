@@ -121,34 +121,34 @@ private fun HeroCard(
         if (on) colors.onPrimary else colors.onSurfaceVariant, label = "hero_logo_tint"
     )
     Surface(
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(28.dp),
         color = container,
         contentColor = content,
         border = if (on) null else BorderStroke(1.dp, colors.outlineVariant),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(32.dp))
+            .clip(RoundedCornerShape(28.dp))
             .toggleable(value = on, role = Role.Switch, onValueChange = onDsOnChange),
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Surface(
-                    shape = if (on) CookieShape() else RoundedCornerShape(24.dp),
+                    shape = if (on) CookieShape() else RoundedCornerShape(18.dp),
                     color = logoContainer,
                     contentColor = logoTint,
-                    modifier = Modifier.size(72.dp),
+                    modifier = Modifier.size(52.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             painterResource(R.drawable.ic_dolby),
                             contentDescription = null,
-                            modifier = Modifier.size(36.dp),
+                            modifier = Modifier.size(26.dp),
                         )
                     }
                 }
@@ -156,6 +156,7 @@ private fun HeroCard(
                     active = on,
                     barColor = if (on) colors.primary else colors.outline.copy(alpha = 0.6f),
                     accentColor = if (on) colors.tertiary else colors.outline.copy(alpha = 0.45f),
+                    height = 44.dp,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -165,11 +166,11 @@ private fun HeroCard(
             ) {
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.dolby_enable),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.titleMedium,
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -183,7 +184,7 @@ private fun HeroCard(
                             } else {
                                 stringResource(R.string.dolby_on)
                             },
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelMedium,
                             color = if (on) content else colors.onSurfaceVariant,
                         )
                         OutputChip(state.isOnSpeaker, on)
@@ -204,7 +205,7 @@ private fun OutputChip(onSpeaker: Boolean, on: Boolean) {
         contentColor = if (on) colors.onPrimaryContainer else colors.onSurfaceVariant,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -213,7 +214,7 @@ private fun OutputChip(onSpeaker: Boolean, on: Boolean) {
                     if (onSpeaker) R.drawable.ic_dolby_speaker else R.drawable.ic_dolby_headphones
                 ),
                 contentDescription = null,
-                modifier = Modifier.size(14.dp),
+                modifier = Modifier.size(12.dp),
             )
             Text(
                 text = stringResource(
