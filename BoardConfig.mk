@@ -220,12 +220,6 @@ BOARD_KERNEL_CMDLINE += redwood.nlmsg_legacy
 # after 5 seconds, instead of a frozen phone that needs the power key
 BOARD_KERNEL_CMDLINE += softlockup_panic=1 nmi_watchdog=panic panic=5
 
-# Reboot with a warm reset (PSCI SYSTEM_RESET2), as 5.4's power-off driver
-# does: the cold reset 6.18 uses otherwise clears RAM, and with it the pstore
-# log of a panic. The kernel falls back to a cold reset if the firmware
-# doesn't support it.
-BOARD_KERNEL_CMDLINE += reboot=warm
-
 # Kernel modules: every module Suvkernel ships goes in the vendor ramdisk,
 # and first stage init loads them in its order
 BOOT_KERNEL_MODULES := $(strip $(shell cat $(TARGET_KERNEL_SOURCE)/redwood/modules.list))

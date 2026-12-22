@@ -4,6 +4,9 @@
 #
 # Only in 5.4 builds (REDWOOD_KERNEL=5.4)
 
+on early-fs
+    exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules/ cnss2
+
 # WALT's uclamp extensions, hyp_core_ctl, lpm_levels and the CDSP and SLPI
 # loaders are 5.4 only
 on init
