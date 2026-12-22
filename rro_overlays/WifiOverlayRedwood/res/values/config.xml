@@ -74,4 +74,9 @@
     value is false, channel setting on the data-path request will be ignored.
     -->
     <bool translatable="false" name="config_wifiSupportChannelOnDataPath">true</bool>
+
+    <!-- Use the traditional velocity-based scorer (0) instead of the ML scorer (1).
+         The ML scorer aggressively blocklists the current BSSID on TX retry spikes
+         when moving out of range (30s..64m exponential backoff). -->
+    <integer translatable="false" name="config_internalScorerType">0</integer>
 </resources>
