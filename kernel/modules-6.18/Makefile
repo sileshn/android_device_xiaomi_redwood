@@ -54,10 +54,16 @@ modules:
 	ln -sfn $(SUV_KERNEL) $(SUV_R)/redwood-6.18-kernel
 	ln -sfn $(SUV_MODULES) $(SUV_R)/redwood-6.18-modules
 	ln -sfn $(SUV_KOUT) $(SUV_R)/out
-	set -e; for s in vendor618 data618 wlan618 misc618 redwood618; do \
+	set -e; for s in vendor618 data618 wlan618 misc618; do \
 		echo "redwood 6.18: build-$$s.sh"; \
 		$(SUV_SCRIPT) $(SUV_MODULES)/bringup/build-$$s.sh; \
 	done
+	@# Skip bring-up/HyperOS-only modules (bootlog, testguard, logcap, hyperos)
+	echo "redwood 6.18: build-redwood618.sh"
+	$(SUV_SCRIPT) $(SUV_MODULES)/bringup/build-redwood618.sh \
+		xiaomitouch focaltech touch speaker btpower btfmslim fingerprint \
+		haptics ioncompat irspi mithermal subsys_compat usbrole adsprpc \
+		video cass wlt
 	@# The scripts carry on past a failed tree: check every shipped module
 	@# exists, in-tree or from the vendor builds
 	@missing=""; \
