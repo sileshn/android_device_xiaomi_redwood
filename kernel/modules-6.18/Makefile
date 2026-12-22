@@ -2,9 +2,9 @@
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
-# Builds Suvkernel's out-of-tree vendor modules (redwood-6.18-modules) and
-# sched-walt against the kernel vendor/lineage just built, with Suvkernel's
-# own bringup scripts, as its build.sh does. vendor/lineage runs this as an
+# Builds Suvkernel's out-of-tree vendor modules (redwood-6.18-modules)
+# against the kernel vendor/lineage just built, with Suvkernel's own
+# bringup scripts, as its build.sh does. vendor/lineage runs this as an
 # external module (TARGET_KERNEL_EXT_MODULES) after the in-tree modules are
 # built and installed: first with no target, then with modules_install.
 #
@@ -58,19 +58,6 @@ modules:
 		echo "redwood 6.18: build-$$s.sh"; \
 		$(SUV_SCRIPT) $(SUV_MODULES)/bringup/build-$$s.sh; \
 	done
-	@# sched-walt builds against a copy of the kernel config with SCHED_WALT=m
-	mkdir -p $(SUV_R)/out-walt $(SUV_R)/vb/walt
-	cp $(SUV_KOUT)/.config $(SUV_R)/out-walt/.config
-	$(SUV_KERNEL)/scripts/config --file $(SUV_R)/out-walt/.config -m SCHED_WALT
-	ln -sfn $(SUV_KOUT)/vmlinux $(SUV_R)/out-walt/vmlinux
-	( $(SUV_KMAKE) O=$(SUV_R)/out-walt olddefconfig && \
-	  $(SUV_KMAKE) O=$(SUV_R)/out-walt modules_prepare ) > $(SUV_R)/walt.log 2>&1 || \
-		{ cat $(SUV_R)/walt.log >&2; exit 1; }
-	cp $(SUV_KERNEL)/kernel/sched/walt/* $(SUV_R)/vb/walt/
-	sed -i 's|^ccflags-y += -I$$(src)$$|ccflags-y += -I$$(src) -I$$(srctree)|' $(SUV_R)/vb/walt/Makefile
-	$(SUV_KMAKE) O=$(SUV_R)/out-walt M=$(SUV_R)/vb/walt \
-		KBUILD_EXTRA_SYMBOLS=$(SUV_KOUT)/Module.symvers modules >> $(SUV_R)/walt.log 2>&1 || \
-		{ cat $(SUV_R)/walt.log >&2; exit 1; }
 	@# The scripts carry on past a failed tree: check every shipped module
 	@# exists, in-tree or from the vendor builds
 	@missing=""; \

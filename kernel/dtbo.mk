@@ -16,7 +16,7 @@ $(BOARD_PREBUILT_DTBOIMAGE): $(DTC) $(REDWOOD_MKDTBOIMG) $(REDWOOD_DTBO_DEPS)
 	$(hide) mkdir -p $(REDWOOD_DTBO_OUT) $(dir $@)
 	$(hide) $(TARGET_KERNEL_CLANG_PATH)/bin/clang -E -nostdinc -undef -D__DTS__ \
 		-x assembler-with-cpp -P \
-		-I $(REDWOOD_DT_SRC)/qcom -I $(REDWOOD_DT_SRC)/bindings -I $(REDWOOD_DT_SRC) \
+		-I $(REDWOOD_DT_SRC)/qcom -I $(REDWOOD_DT_SRC)/bindings -I $(REDWOOD_DT_SRC)/include -I $(REDWOOD_DT_SRC) \
 		-I $(TARGET_KERNEL_SOURCE)/include \
 		-I $(TARGET_KERNEL_SOURCE)/arch/arm64/boot/dts \
 		-I $(TARGET_KERNEL_SOURCE)/scripts/dtc/include-prefixes \
