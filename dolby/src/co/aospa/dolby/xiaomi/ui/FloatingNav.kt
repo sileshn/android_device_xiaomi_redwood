@@ -37,7 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import co.aospa.dolby.xiaomi.R
 
-enum class Page(@StringRes val label: Int, @DrawableRes val icon: Int) {
+enum class Page(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     HOME(R.string.dolby_page_home, R.drawable.ic_ui_home),
     EQUALIZER(R.string.dolby_page_equalizer, R.drawable.ic_dolby_eq),
     ADVANCED(R.string.dolby_page_advanced, R.drawable.ic_ui_tune),

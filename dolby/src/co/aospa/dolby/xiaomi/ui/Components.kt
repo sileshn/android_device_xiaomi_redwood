@@ -183,7 +183,7 @@ fun RowIcon(@DrawableRes icon: Int) {
     }
 }
 
-data class Choice(val label: String, @DrawableRes val icon: Int? = null)
+data class Choice(val label: String, @param:DrawableRes val icon: Int? = null)
 
 // A row of equally wide options, one of them selected
 @Composable
