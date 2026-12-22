@@ -24,7 +24,7 @@ import co.aospa.dolby.xiaomi.R
 internal class DolbyController private constructor(
     private val context: Context
 ) {
-    private var dolbyEffect = DolbyAudioEffect(EFFECT_PRIORITY, audioSession = 0)
+    private var dolbyEffect: DolbyAudioEffect? = createEffect()
     private val audioManager = context.getSystemService(AudioManager::class.java)!!
     private val handler = Handler(context.mainLooper)
     private val stereoWideningSupported =
@@ -80,13 +80,13 @@ internal class DolbyController private constructor(
 
     var dsOn: Boolean
         get() =
-            dolbyEffect.dsOn.also {
+            ((dolbyEffect ?: checkEffect())?.dsOn ?: false).also {
                 dlog(TAG, "getDsOn: $it")
             }
         set(value) {
             dlog(TAG, "setDsOn: $value")
-            checkEffect()
-            dolbyEffect.dsOn = value
+            val effect = checkEffect() ?: return
+            effect.dsOn = value
             registerCallbacks = value
             updateAppProfileSwitcher()
             if (value)
@@ -95,13 +95,13 @@ internal class DolbyController private constructor(
 
     var profile: Int
         get() =
-            dolbyEffect.profile.also {
+            ((dolbyEffect ?: checkEffect())?.profile ?: -1).also {
                 dlog(TAG, "getProfile: $it")
             }
         set(value) {
             dlog(TAG, "setProfile: $value")
-            checkEffect()
-            dolbyEffect.profile = value
+            val effect = checkEffect() ?: return
+            effect.profile = value
         }
 
     init {
@@ -110,6 +110,10 @@ internal class DolbyController private constructor(
 
     fun onBootCompleted() {
         dlog(TAG, "onBootCompleted")
+        if (checkEffect() == null) {
+            Log.e(TAG, "Dolby effect unavailable on boot, skipping restore")
+            return
+        }
 
         // Restore our main settings
         dsOn = prefs.getBoolean(DolbyConstants.PREF_ENABLE, true)
@@ -118,7 +122,7 @@ internal class DolbyController private constructor(
                 .map { it.toInt() }
                 .forEach { profile ->
                     // Reset dolby first to prevent it from loading bad settings
-                    dolbyEffect.resetProfileSpecificSettings(profile)
+                    checkEffect()?.resetProfileSpecificSettings(profile)
                     // Now restore our profile-specific settings
                     restoreSettings(profile)
                 }
@@ -173,12 +177,24 @@ internal class DolbyController private constructor(
         )
     }
 
-    private fun checkEffect() {
-        if (!dolbyEffect.hasControl()) {
-            Log.w(TAG, "lost control, recreating effect")
-            dolbyEffect.release()
-            dolbyEffect = DolbyAudioEffect(EFFECT_PRIORITY, audioSession = 0)
+    private fun createEffect(): DolbyAudioEffect? =
+        try {
+            DolbyAudioEffect(EFFECT_PRIORITY, audioSession = 0)
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Failed to create DolbyAudioEffect", e)
+            null
         }
+
+    private fun checkEffect(): DolbyAudioEffect? {
+        val effect = dolbyEffect
+        if (effect == null || !effect.hasControl()) {
+            if (effect != null) {
+                Log.w(TAG, "lost control, recreating effect")
+                effect.release()
+            }
+            dolbyEffect = createEffect()
+        }
+        return dolbyEffect
     }
 
     // The profile the user picked, as opposed to one applied for the foreground app
@@ -242,7 +258,7 @@ internal class DolbyController private constructor(
     }
 
     fun getProfileName(): String? {
-        val profile = dolbyEffect.profile.toString()
+        val profile = (dolbyEffect ?: checkEffect())?.profile?.toString() ?: return null
         val profiles = context.resources.getStringArray(R.array.dolby_profile_values)
         val profileIndex = profiles.indexOf(profile)
         dlog(TAG, "getProfileName: profile=$profile index=$profileIndex")
@@ -253,13 +269,14 @@ internal class DolbyController private constructor(
 
     fun resetProfileSpecificSettings() {
         dlog(TAG, "resetProfileSpecificSettings")
-        checkEffect()
-        dolbyEffect.resetProfileSpecificSettings()
-        context.deleteSharedPreferences("profile_$profile")
+        val effect = checkEffect() ?: return
+        effect.resetProfileSpecificSettings()
+        context.deleteSharedPreferences("profile_${effect.profile}")
     }
 
     fun getPreset(profile: Int = this.profile): String {
-        val gains = dolbyEffect.getDapParameter(DsParam.GEQ_BAND_GAINS, profile)
+        val effect = dolbyEffect ?: checkEffect() ?: return ""
+        val gains = effect.getDapParameter(DsParam.GEQ_BAND_GAINS, profile)
         return gains.joinToString(separator = ",").also {
             dlog(TAG, "getPreset: $it")
         }
@@ -267,11 +284,11 @@ internal class DolbyController private constructor(
 
     fun setPreset(value: String, profile: Int = this.profile) {
         dlog(TAG, "setPreset: $value")
-        checkEffect()
+        val effect = checkEffect() ?: return
         val gains = value.split(",")
                 .map { it.toInt() }
                 .toIntArray()
-        dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile)
+        effect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile)
     }
 
     fun getPresetName(): String {
@@ -287,54 +304,54 @@ internal class DolbyController private constructor(
     }
 
     fun getHeadphoneVirtEnabled(profile: Int = this.profile) =
-        dolbyEffect.getDapParameterBool(DsParam.HEADPHONE_VIRTUALIZER, profile).also {
+        ((dolbyEffect ?: checkEffect())?.getDapParameterBool(DsParam.HEADPHONE_VIRTUALIZER, profile) ?: false).also {
             dlog(TAG, "getHeadphoneVirtEnabled: $it")
         }
 
     fun setHeadphoneVirtEnabled(value: Boolean, profile: Int = this.profile) {
         dlog(TAG, "setHeadphoneVirtEnabled: $value")
-        checkEffect()
-        dolbyEffect.setDapParameter(DsParam.HEADPHONE_VIRTUALIZER, value, profile)
+        val effect = checkEffect() ?: return
+        effect.setDapParameter(DsParam.HEADPHONE_VIRTUALIZER, value, profile)
     }
 
     fun getSpeakerVirtEnabled(profile: Int = this.profile) =
-        dolbyEffect.getDapParameterBool(DsParam.SPEAKER_VIRTUALIZER, profile).also {
+        ((dolbyEffect ?: checkEffect())?.getDapParameterBool(DsParam.SPEAKER_VIRTUALIZER, profile) ?: false).also {
             dlog(TAG, "getSpeakerVirtEnabled: $it")
         }
 
     fun setSpeakerVirtEnabled(value: Boolean, profile: Int = this.profile) {
         dlog(TAG, "setSpeakerVirtEnabled: $value")
-        checkEffect()
-        dolbyEffect.setDapParameter(DsParam.SPEAKER_VIRTUALIZER, value, profile)
+        val effect = checkEffect() ?: return
+        effect.setDapParameter(DsParam.SPEAKER_VIRTUALIZER, value, profile)
     }
 
     fun getBassEnhancerEnabled(profile: Int = this.profile) =
-        dolbyEffect.getDapParameterBool(DsParam.BASS_ENHANCER_ENABLE, profile).also {
+        ((dolbyEffect ?: checkEffect())?.getDapParameterBool(DsParam.BASS_ENHANCER_ENABLE, profile) ?: false).also {
             dlog(TAG, "getBassEnhancerEnabled: $it")
         }
 
     fun setBassEnhancerEnabled(value: Boolean, profile: Int = this.profile) {
         dlog(TAG, "setBassEnhancerEnabled: $value")
-        checkEffect()
-        dolbyEffect.setDapParameter(DsParam.BASS_ENHANCER_ENABLE, value, profile)
+        val effect = checkEffect() ?: return
+        effect.setDapParameter(DsParam.BASS_ENHANCER_ENABLE, value, profile)
     }
 
     fun getVolumeLevelerEnabled(profile: Int = this.profile) =
-        dolbyEffect.getDapParameterBool(DsParam.VOLUME_LEVELER_ENABLE, profile).also {
+        ((dolbyEffect ?: checkEffect())?.getDapParameterBool(DsParam.VOLUME_LEVELER_ENABLE, profile) ?: false).also {
             dlog(TAG, "getVolumeLevelerEnabled: $it")
         }
 
     fun setVolumeLevelerEnabled(value: Boolean, profile: Int = this.profile) {
         dlog(TAG, "setVolumeLevelerEnabled: $value")
-        checkEffect()
-        dolbyEffect.setDapParameter(DsParam.VOLUME_LEVELER_ENABLE, value, profile)
+        val effect = checkEffect() ?: return
+        effect.setDapParameter(DsParam.VOLUME_LEVELER_ENABLE, value, profile)
     }
 
     fun getStereoWideningAmount(profile: Int = this.profile) =
         if (!stereoWideningSupported) {
             0
         } else {
-            dolbyEffect.getDapParameterInt(DsParam.STEREO_WIDENING_AMOUNT, profile).also {
+            ((dolbyEffect ?: checkEffect())?.getDapParameterInt(DsParam.STEREO_WIDENING_AMOUNT, profile) ?: 0).also {
                 dlog(TAG, "getStereoWideningAmount: $it")
             }
         }
@@ -342,14 +359,15 @@ internal class DolbyController private constructor(
     fun setStereoWideningAmount(value: Int, profile: Int = this.profile) {
         if (!stereoWideningSupported) return
         dlog(TAG, "setStereoWideningAmount: $value")
-        checkEffect()
-        dolbyEffect.setDapParameter(DsParam.STEREO_WIDENING_AMOUNT, value, profile)
+        val effect = checkEffect() ?: return
+        effect.setDapParameter(DsParam.STEREO_WIDENING_AMOUNT, value, profile)
     }
 
     fun getDialogueEnhancerAmount(profile: Int = this.profile): Int {
-        val enabled = dolbyEffect.getDapParameterBool(DsParam.DIALOGUE_ENHANCER_ENABLE, profile)
+        val effect = dolbyEffect ?: checkEffect() ?: return 0
+        val enabled = effect.getDapParameterBool(DsParam.DIALOGUE_ENHANCER_ENABLE, profile)
         val amount = if (enabled) {
-            dolbyEffect.getDapParameterInt(DsParam.DIALOGUE_ENHANCER_AMOUNT, profile)
+            effect.getDapParameterInt(DsParam.DIALOGUE_ENHANCER_AMOUNT, profile)
         } else 0
         dlog(TAG, "getDialogueEnhancerAmount: enabled=$enabled amount=$amount")
         return amount
@@ -357,20 +375,20 @@ internal class DolbyController private constructor(
 
     fun setDialogueEnhancerAmount(value: Int, profile: Int = this.profile) {
         dlog(TAG, "setDialogueEnhancerAmount: $value")
-        checkEffect()
-        dolbyEffect.setDapParameter(DsParam.DIALOGUE_ENHANCER_ENABLE, (value > 0), profile)
-        dolbyEffect.setDapParameter(DsParam.DIALOGUE_ENHANCER_AMOUNT, value, profile)
+        val effect = checkEffect() ?: return
+        effect.setDapParameter(DsParam.DIALOGUE_ENHANCER_ENABLE, (value > 0), profile)
+        effect.setDapParameter(DsParam.DIALOGUE_ENHANCER_AMOUNT, value, profile)
     }
 
     fun getIeqPreset(profile: Int = this.profile) =
-        dolbyEffect.getDapParameterInt(DsParam.IEQ_PRESET, profile).also {
+        ((dolbyEffect ?: checkEffect())?.getDapParameterInt(DsParam.IEQ_PRESET, profile) ?: 0).also {
             dlog(TAG, "getIeqPreset: $it")
         }
 
     fun setIeqPreset(value: Int, profile: Int = this.profile) {
         dlog(TAG, "setIeqPreset: $value")
-        checkEffect()
-        dolbyEffect.setDapParameter(DsParam.IEQ_PRESET, value, profile)
+        val effect = checkEffect() ?: return
+        effect.setDapParameter(DsParam.IEQ_PRESET, value, profile)
     }
 
     companion object {
