@@ -515,7 +515,7 @@ PRODUCT_PACKAGES += \
 ifeq ($(REDWOOD_KERNEL),6.18)
 # The Goodix driver switches the panel between 240 and 480 Hz; a FocalTech
 # panel has no such node on 6.18
-$(call soong_config_set, XIAOMI_TOUCH, HIGH_TOUCH_POLLING_PATH, /sys/devices/platform/soc/a94000.spi/spi_master/spi0/spi0.0/switch_report_rate)
+$(call soong_config_set, XIAOMI_TOUCH, HIGH_TOUCH_POLLING_PATH, /sys/devices/platform/soc/ac0000.qcom$(comma)qupv3_1_geni_se/a94000.spi/spi_master/spi0/spi0.0/switch_report_rate)
 else
 $(call soong_config_set, XIAOMI_TOUCH, HIGH_TOUCH_POLLING_PATH, /sys/devices/virtual/touch/touch_dev/bump_sample_rate)
 endif
