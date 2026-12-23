@@ -1088,7 +1088,7 @@ vendor/lib64/libmlipay.so
 vendor/lib64/libmlipay@1.1.so
 
 # NFC
-vendor/lib/libsn100u_fw.so:vendor/lib64/libsn100u_fw.so
+vendor/lib64/libsn100u_fw.so
 
 # NFC configs
 vendor/etc/libnfc-nci.conf
