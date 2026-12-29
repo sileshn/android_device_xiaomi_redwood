@@ -5,5 +5,5 @@ dontaudit {
 # The diag HAL is only labelled and run on debug builds
 dontaudit vendor_dpmd default_android_hwservice:hwservice_manager find;
 
-# rild reads this debug property on userdebug/eng (gated in sepolicy_vndr)
-dontaudit rild vendor_pd_locater_dbg_prop:file r_file_perms;
+# rild and hal_gnss read this debug property on userdebug/eng (gated in sepolicy_vndr)
+dontaudit { rild vendor_hal_gnss_qti } vendor_pd_locater_dbg_prop:file r_file_perms;
