@@ -42,8 +42,4 @@
 
     <!-- Preferred max refresh rate at keyguard, if supported by the display. -->
     <integer name="config_keyguardMaxRefreshRate">60</integer>
-
-    <!-- Comma-separated list of packages to exclude from camera protection e.g.
-    "com.android.systemui,com.android.xyz" -->
-    <string translatable="false" name="config_cameraProtectionExcludedPackages">org.pixelexperience.faceunlock,com.crdroid.faceunlock,co.aospa.sense</string>
 </resources>
