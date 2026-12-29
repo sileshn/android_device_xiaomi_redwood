@@ -21,7 +21,7 @@ Camera  | 108 MP main, 8 MP ultra-wide angle, 2 MP telemacro, 16 MP front
 
 ## Dependencies
 
-`lineage.dependencies` takes these from Codeberg (`codeberg.org/sileshn`);
+`lineage.dependencies` takes these from GitLab (`gitlab.com/sileshn`);
 ffmpeg still comes from LineageOS:
 
 Path | Repository | Branch
@@ -33,10 +33,10 @@ Path | Repository | Branch
 `hardware/xiaomi` | `android_hardware_xiaomi` | `lineage-24.0`
 `external/ffmpeg` | LineageOS `android_external_ffmpeg` | default
 
-The manifest needs a remote named `codeberg` for them:
+The manifest needs a remote named `sileshn` for them:
 
 ```xml
-<remote name="codeberg" fetch="https://codeberg.org/sileshn" revision="lineage-24" />
+<remote name="sileshn" fetch="https://gitlab.com/sileshn" revision="lineage-24" />
 ```
 
 ## Kernels
