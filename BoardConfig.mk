@@ -187,6 +187,7 @@ TARGET_KERNEL_HEADERS_SOURCE := $(DEVICE_PATH)/kernel-headers
 # its own bringup scripts
 TARGET_KERNEL_EXT_MODULE_ROOT := $(DEVICE_PATH)/kernel
 TARGET_KERNEL_EXT_MODULES := modules-6.18
+TARGET_KERNEL_SRC_STAMP_EXTRA_DIRS := kernel/xiaomi/redwood-6.18-modules
 
 # The SoC dtb is the one the Suvkernel prebuilts ship; redwood's overlay is
 # built from redwood-6.18-devicetrees
