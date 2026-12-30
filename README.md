@@ -27,9 +27,7 @@ ffmpeg still comes from LineageOS:
 Path | Repository | Branch
 :----|:-----------|:------
 `kernel/xiaomi/redwood` | `android_kernel_xiaomi_redwood` | `lineage-24`
-`kernel/xiaomi/redwood-6.18` | `android_kernel_xiaomi_redwood-6.18` | `lineage-24`
-`kernel/xiaomi/redwood-6.18-modules` | `android_kernel_xiaomi_redwood-6.18-modules` | `lineage-24`
-`kernel/xiaomi/redwood-6.18-devicetrees` | `android_kernel_xiaomi_redwood-6.18-devicetrees` | `lineage-24`
+`kernel/xiaomi/redwood-6.18` | `android_kernel_xiaomi_redwood-6.18` (includes vendored `vendor/modules` and `vendor/devicetrees`) | `lineage-24`
 `hardware/xiaomi` | `android_hardware_xiaomi` | `lineage-24.0`
 `external/ffmpeg` | LineageOS `android_external_ffmpeg` | default
 
@@ -46,8 +44,8 @@ before `lunch`/`breakfast` to pick one. Unset or empty means 5.4.
 
 ### Requirements
 
-- All three 6.18 repos synced, even for 5.4 builds:
-  `kernel/xiaomi/redwood-6.18`, `-modules` and `-devicetrees` (see `lineage.dependencies`).
+- `kernel/xiaomi/redwood-6.18` synced (even for 5.4 builds); it includes the
+  vendored `vendor/modules` and `vendor/devicetrees` trees (see `lineage.dependencies`).
 - Two `vendor/lineage` commits that stock LineageOS doesn't have:
   - "kernel: Allow a separate kernel headers source" (`TARGET_KERNEL_HEADERS_SOURCE`),
     so 6.18 builds export the 5.4 UAPI headers from `kernel-headers`
@@ -91,8 +89,8 @@ Kernel  | 5.4 (default) | 6.18
 Source  | `kernel/xiaomi/redwood` | `kernel/xiaomi/redwood-6.18` ([Suvkernel](https://github.com/Suvkernel), Linux 6.18 GKI with the CLO lahaina vendor drivers)
 Config  | `lahaina-qgki_defconfig` + `xiaomi_QGKI.config` + `redwood_QGKI.config` + `redwood_[no]root_QGKI.config` | `gki_defconfig vendor/redwood.config vendor/redwood-[no]root.config`
 Toolchain | clang r563880c | clang r596125 + Rust (`CONFIG_RUST`, Rust Binder)
-Modules | built in-tree | `kernel/xiaomi/redwood-6.18-modules`, built by `kernel/modules-6.18`, listed in the kernel's `redwood/modules.list` and `modules.load`
-DTB / DTBO | from the kernel | `prebuilts/dtb`, `dtbo.img` from `kernel/xiaomi/redwood-6.18-devicetrees` (`kernel/dtbo.mk`)
+Modules | built in-tree | `kernel/xiaomi/redwood-6.18/vendor/modules`, built by `kernel/modules-6.18`, listed in the kernel's `redwood/modules.list` and `modules.load`
+DTB / DTBO | from the kernel | `prebuilts/dtb`, `dtbo.img` from `kernel/xiaomi/redwood-6.18/vendor/devicetrees` (`kernel/dtbo.mk`)
 Kernel headers | from the kernel | the 5.4 UAPI in `kernel-headers`, so the 5.4 userspace and blobs work unchanged
 Init | `rootdir/kernel-5.4` | `rootdir/kernel-6.18`
 Root (`TARGET_USES_ROOT_KERNELSU`) | KernelSU + SUSFS + NoMount + VPNHide | KernelSU + SUSFS + NoMount

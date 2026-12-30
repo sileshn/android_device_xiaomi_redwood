@@ -2,11 +2,12 @@
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
-# Builds Suvkernel's out-of-tree vendor modules (redwood-6.18-modules)
-# against the kernel vendor/lineage just built, with Suvkernel's own
-# bringup scripts, as its build.sh does. vendor/lineage runs this as an
-# external module (TARGET_KERNEL_EXT_MODULES) after the in-tree modules are
-# built and installed: first with no target, then with modules_install.
+# Builds Suvkernel's out-of-tree vendor modules (vendored at
+# $(KERNEL_SRC)/vendor/modules) against the kernel vendor/lineage just built,
+# with Suvkernel's own bringup scripts, as its build.sh does. vendor/lineage
+# runs this as an external module (TARGET_KERNEL_EXT_MODULES) after the in-tree
+# modules are built and installed: first with no target, then with
+# modules_install.
 #
 # modules_install leaves exactly the modules in redwood/modules.list in
 # INSTALL_MOD_PATH: a vendor module replaces an in-tree one of the same
@@ -20,7 +21,7 @@ SHELL := /bin/bash
 # the environment.
 SUV_KERNEL := $(abspath $(KERNEL_SRC))
 SUV_KOUT := $(abspath $(O))
-SUV_MODULES := $(abspath $(SUV_KERNEL)/../redwood-6.18-modules)
+SUV_MODULES := $(abspath $(SUV_KERNEL)/vendor/modules)
 SUV_LIST := $(SUV_KERNEL)/redwood/modules.list
 SUV_R := $(abspath $(SUV_KOUT)/../MODULES_6.18_OBJ)
 SUV_JOBS := $(shell getconf _NPROCESSORS_ONLN)
@@ -47,7 +48,7 @@ modules:
 		echo "Check the Rust prebuilts and bindgen with: make O=$(SUV_KOUT) LLVM=1 rustavailable" >&2; \
 		exit 1; }
 	@test -d $(SUV_MODULES)/bringup || { \
-		echo "ERROR: redwood-6.18-modules is missing, expected at $(SUV_MODULES)" >&2; \
+		echo "ERROR: vendor/modules is missing, expected at $(SUV_MODULES)" >&2; \
 		exit 1; }
 	rm -rf $(SUV_R)
 	mkdir -p $(SUV_R)/vb

@@ -183,14 +183,13 @@ TARGET_KERNEL_ADDITIONAL_FLAGS := LOCALVERSION=
 # here keep using its headers rather than the 6.18 ones
 TARGET_KERNEL_HEADERS_SOURCE := $(DEVICE_PATH)/kernel-headers
 
-# Suvkernel's out-of-tree vendor modules (redwood-6.18-modules), built by
-# its own bringup scripts
+# Suvkernel's out-of-tree vendor modules (vendored under vendor/modules in the
+# 6.18 kernel repo), built by its own bringup scripts
 TARGET_KERNEL_EXT_MODULE_ROOT := $(DEVICE_PATH)/kernel
 TARGET_KERNEL_EXT_MODULES := modules-6.18
-TARGET_KERNEL_SRC_STAMP_EXTRA_DIRS := kernel/xiaomi/redwood-6.18-modules
 
 # The SoC dtb is the one the Suvkernel prebuilts ship; redwood's overlay is
-# built from redwood-6.18-devicetrees
+# built from vendor/devicetrees in the 6.18 kernel repo
 BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilts/dtb
 BOARD_CUSTOM_DTBOIMG_MK := $(DEVICE_PATH)/kernel/dtbo.mk
 

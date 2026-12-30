@@ -2,10 +2,10 @@
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
-# dtbo.img from Suvkernel's redwood-6.18-devicetrees: redwood's overlay,
-# preprocessed and compiled as its bringup/build-dt.sh does
+# dtbo.img from vendor/devicetrees in the 6.18 kernel repo: redwood's overlay,
+# preprocessed and compiled as bringup/build-dt.sh does
 
-REDWOOD_DT_SRC := $(TARGET_KERNEL_SOURCE)/../redwood-6.18-devicetrees
+REDWOOD_DT_SRC := $(TARGET_KERNEL_SOURCE)/vendor/devicetrees
 REDWOOD_DTBO_OUT := $(TARGET_OUT_INTERMEDIATES)/REDWOOD_DTBO_OBJ
 REDWOOD_DTBO_DEPS := $(shell find $(REDWOOD_DT_SRC)/qcom $(REDWOOD_DT_SRC)/bindings -type f 2>/dev/null)
 REDWOOD_MKDTBOIMG := $(HOST_OUT_EXECUTABLES)/mkdtboimg$(HOST_EXECUTABLE_SUFFIX)
