@@ -173,7 +173,8 @@ C2FFMPEGAudioDecodeComponent::C2FFMPEGAudioDecodeComponent(
       mSwrCtx(NULL),
       mTargetSampleFormat(AV_SAMPLE_FMT_NONE),
       mTargetSampleRate(44100),
-      mTargetChannels(1) {
+      mTargetChannels(1),
+      mCodecHelper(nullptr) {
     ALOGD("C2FFMPEGAudioDecodeComponent: mediaType = %s", componentInfo->mediaType);
 }
 
