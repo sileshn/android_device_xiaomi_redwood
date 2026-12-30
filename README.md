@@ -46,11 +46,15 @@ before `lunch`/`breakfast` to pick one. Unset or empty means 5.4.
 
 - `kernel/xiaomi/redwood-6.18` synced (even for 5.4 builds); it includes the
   vendored `vendor/modules` and `vendor/devicetrees` trees (see `lineage.dependencies`).
-- Two `vendor/lineage` commits that stock LineageOS doesn't have:
+- Four `vendor/lineage` commits that stock LineageOS doesn't have:
   - "kernel: Allow a separate kernel headers source" (`TARGET_KERNEL_HEADERS_SOURCE`),
     so 6.18 builds export the 5.4 UAPI headers from `kernel-headers`
   - "kernel: Treat every relative out dir as relative to the build top", so the
     kernel gets an absolute `O=` for out dirs other than `out` (e.g. `out-6.18`)
+  - "kernel: Fix siso incremental rebuild loop and stamp slowdowns", so
+    incremental builds don't loop or stall scanning untracked files
+  - "kernel: Track external module sources in .android_source_stamp", so edits
+    to `TARGET_KERNEL_EXT_MODULES` trigger the kernel step automatically
 - For 6.18: `prebuilts/clang/host/linux-x86/clang-r596125`, `prebuilts/rust-toolchain`
   and bindgen in `prebuilts/clang-tools`. 5.4 needs `clang-r563880c`.
 
