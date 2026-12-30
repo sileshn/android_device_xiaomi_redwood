@@ -116,9 +116,8 @@ With root built in:
 - Don't patch or flash the boot image, and don't flash Magisk, APatch, another
   KernelSU build or a root-providing kernel over it. That replaces the built-in
   KernelSU, and an unsupported kernel can stop the ROM from booting.
-- Just install a KernelSU manager app (e.g. KowSU or the official KernelSU
-  manager) to grant root and manage modules. The KernelSU Next manager doesn't
-  work with it.
+- Just install a KernelSU manager app (e.g. the official KernelSU manager,
+  KernelSU Next, KowSU or MidoriSU) to grant root and manage modules.
 
 ## Device picture
 
