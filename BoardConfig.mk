@@ -274,6 +274,32 @@ BOARD_USES_QCOM_HARDWARE := true
 BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
+
+# TWRP instead of the ROM's recovery in vendor_boot: off unless
+# TARGET_USES_TWRP=true is exported before lunch. Takes it from a built TWRP
+# tree, ../twrp or the exported TWRP_SRC.
+ifeq ($(strip $(TARGET_USES_TWRP)),)
+TARGET_USES_TWRP := false
+endif
+ifeq ($(filter true false,$(TARGET_USES_TWRP)),)
+$(error TARGET_USES_TWRP must be true or false, not "$(TARGET_USES_TWRP)")
+endif
+ifeq ($(TARGET_USES_TWRP),true)
+ifeq ($(strip $(TWRP_SRC)),)
+TWRP_SRC := $(abspath ../twrp)
+endif
+REDWOOD_TWRP_TOOL := $(TWRP_SRC)/device/xiaomi/redwood/tools/mktwrp.py
+REDWOOD_TWRP_RAMDISK := $(TWRP_SRC)/out/target/product/redwood/vendor_ramdisk.img
+ifneq ($(words $(wildcard $(REDWOOD_TWRP_TOOL) $(REDWOOD_TWRP_RAMDISK))),2)
+$(error TARGET_USES_TWRP is true, but there is no built TWRP in $(TWRP_SRC). Build it there (m vendorramdisk) or export TWRP_SRC)
+endif
+ifeq ($(shell grep -c BOARD_VENDOR_BOOT_RECOVERY_COMMAND build/make/core/Makefile),0)
+$(error TARGET_USES_TWRP needs the BOARD_VENDOR_BOOT_RECOVERY_COMMAND support of sileshn/android_build)
+endif
+BOARD_VENDOR_BOOT_RECOVERY_COMMAND := prebuilts/build-tools/path/linux-x86/python3 $(REDWOOD_TWRP_TOOL) --stage
+BOARD_VENDOR_BOOT_RECOVERY_DEPS := $(REDWOOD_TWRP_TOOL) $(REDWOOD_TWRP_RAMDISK)
+endif
+
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 

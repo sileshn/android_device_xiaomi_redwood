@@ -123,6 +123,14 @@ With root built in:
 - Just install a KernelSU manager app (e.g. the official KernelSU manager,
   KernelSU Next, KowSU or MidoriSU) to grant root and manage modules.
 
+## TWRP
+
+The ROM's own recovery is built by default. To have TWRP in `vendor_boot`
+instead, so it stays after each update, build it first from
+`android_device_xiaomi_redwood-twrp`, then export `TARGET_USES_TWRP=true` before
+`breakfast`. The TWRP source is looked for in `../twrp`; export `TWRP_SRC` if
+it's elsewhere. This needs `build/make` from `sileshn/android_build`.
+
 ## Device picture
 
 ![Poco X5 Pro 5G/Redmi Note 12 Pro Speed](https://fdn2.gsmarena.com/vv/bigpic/xiaomi-poco-x5-pro-5g.jpg "Poco X5 Pro 5G/Redmi Note 12 Pro Speed")
