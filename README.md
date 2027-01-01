@@ -170,8 +170,8 @@ mka bacon
 ```
 
 - Export `TWRP_SRC` with the full path if the TWRP source isn't in `../twrp`.
-- This needs `build/make` from [android_build](https://github.com/sileshn/android_build/tree/lineage-24.0),
-  for `BOARD_VENDOR_BOOT_RECOVERY_COMMAND`.
+- `build/make` needs this commit, which stock LineageOS doesn't have:
+  [core: Let a board replace the recovery files in vendor_boot](https://github.com/sileshn/android_build/commit/635cd27c559652b097691a8c3411711087c483c1)
 
 To put TWRP into the `vendor_boot.img` of a ROM that's already built, see the
 README of the [TWRP device tree](https://github.com/sileshn/android_device_xiaomi_redwood-twrp).
