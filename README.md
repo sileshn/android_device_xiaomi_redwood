@@ -125,12 +125,53 @@ With root built in:
 
 ## TWRP
 
-The ROM's own recovery is built by default. To have TWRP in `vendor_boot`
-instead, so it stays after each update, build it first from
-`android_device_xiaomi_redwood-twrp`, then export `TARGET_USES_TWRP=true` before
-`breakfast`. The TWRP source is looked for in `../twrp`; export `TWRP_SRC` if
-it's elsewhere. This needs `build/make` from `sileshn/android_build`.
+The ROM's own recovery is built by default. TWRP can go into `vendor_boot`
+instead, so it's in the zip and stays after each update. It has a source tree of
+its own, by default next to this one in `../twrp`.
 
-## Device picture
+### Sync
 
-![Poco X5 Pro 5G/Redmi Note 12 Pro Speed](https://fdn2.gsmarena.com/vv/bigpic/xiaomi-poco-x5-pro-5g.jpg "Poco X5 Pro 5G/Redmi Note 12 Pro Speed")
+`repo` has to be installed, and git needs your name and email for the patches.
+
+```sh
+mkdir ../twrp && cd ../twrp
+repo init --depth=1 -u https://github.com/TWRP-Test/platform_manifest_twrp_aosp.git -b twrp-16.0
+repo sync -c -j$(nproc) --no-clone-bundle --no-tags
+
+git clone -b twrp-16.0 https://github.com/sileshn/android_device_xiaomi_redwood-twrp device/xiaomi/redwood
+
+# After each repo sync, which drops them
+device/xiaomi/redwood/patches/apply.sh
+```
+
+### Build TWRP
+
+In a new shell, so nothing of the ROM's build environment (`OUT_DIR`) is left:
+
+```sh
+cd ../twrp
+. build/envsetup.sh
+lunch twrp_redwood-bp2a-eng
+m vendorramdisk
+```
+
+This makes `out/target/product/redwood/vendor_ramdisk.img`. Build it again only
+when the TWRP source or its device tree changes, not for each ROM build.
+
+### Build the ROM with it
+
+Back in the ROM's source:
+
+```sh
+. build/envsetup.sh
+export TARGET_USES_TWRP=true
+breakfast redwood
+mka bacon
+```
+
+- Export `TWRP_SRC` with the full path if the TWRP source isn't in `../twrp`.
+- This needs `build/make` from `sileshn/android_build`, for
+  `BOARD_VENDOR_BOOT_RECOVERY_COMMAND`.
+
+To put TWRP into the `vendor_boot.img` of a ROM that's already built, see the
+README of the TWRP device tree.
