@@ -125,42 +125,21 @@ With root built in:
 
 ## TWRP
 
-The ROM's own recovery is built by default. TWRP can go into `vendor_boot`
-instead, so it's in the zip and stays after each update. It has a source tree of
-its own, by default next to this one in `../twrp`.
+<img src="https://raw.githubusercontent.com/sileshn/android_device_xiaomi_redwood-twrp/twrp-16.0/images/twrp.gif" alt="The pages of TWRP on redwood" width="270">
 
-### Sync
+Built from
+[TWRP-Test](https://github.com/TWRP-Test/platform_manifest_twrp_aosp)'s
+`twrp-16.0`, whose new interface calls itself YARP.
 
-`repo` has to be installed, and git needs your name and email for the patches.
+- Works with the 5.4 and the 6.18 kernel
+- Backups go to `Backups` on internal storage instead of `TWRP`, which apps look
+  for as a sign of root
+- `adb reboot sideload` and `adb reboot sideload-auto-reboot` go straight to the
+  sideload
 
-```sh
-mkdir ../twrp && cd ../twrp
-repo init --depth=1 -u https://github.com/TWRP-Test/platform_manifest_twrp_aosp.git -b twrp-16.0
-repo sync -c -j$(nproc) --no-clone-bundle --no-tags
-
-git clone -b twrp-16.0 https://github.com/sileshn/android_device_xiaomi_redwood-twrp device/xiaomi/redwood
-
-# After each repo sync, which drops them
-device/xiaomi/redwood/patches/apply.sh
-```
-
-### Build TWRP
-
-In a new shell, so nothing of the ROM's build environment (`OUT_DIR`) is left:
-
-```sh
-cd ../twrp
-. build/envsetup.sh
-lunch twrp_redwood-bp2a-eng
-m vendorramdisk
-```
-
-This makes `out/target/product/redwood/vendor_ramdisk.img`. Build it again only
-when the TWRP source or its device tree changes, not for each ROM build.
-
-### Build the ROM with it
-
-Back in the ROM's source:
+The ROM's own recovery is built by default. Export `TARGET_USES_TWRP=true` to
+have TWRP in `vendor_boot` instead, so it's in the zip and stays after each
+update:
 
 ```sh
 . build/envsetup.sh
@@ -169,9 +148,42 @@ breakfast redwood
 mka bacon
 ```
 
-- Export `TWRP_SRC` with the full path if the TWRP source isn't in `../twrp`.
-- `build/make` needs this commit, which stock LineageOS doesn't have:
-  [core: Let a board replace the recovery files in vendor_boot](https://github.com/sileshn/android_build/commit/635cd27c559652b097691a8c3411711087c483c1)
+`build/make` needs this commit, which stock LineageOS doesn't have:
+[core: Let a board replace the recovery files in vendor_boot](https://github.com/sileshn/android_build/commit/635cd27c559652b097691a8c3411711087c483c1)
 
-To put TWRP into the `vendor_boot.img` of a ROM that's already built, see the
-README of the [TWRP device tree](https://github.com/sileshn/android_device_xiaomi_redwood-twrp).
+TWRP is prebuilt in `prebuilts/twrp`, so its source isn't needed. `SOURCE` there
+tells what it was built from. To put TWRP into the `vendor_boot.img` of a ROM
+that's already built, see the README of the
+[TWRP device tree](https://github.com/sileshn/android_device_xiaomi_redwood-twrp).
+
+### Disclaimer
+
+**You use TWRP at your own risk.** Flashing a recovery, and what you
+do in it, can go wrong. Among other things it can lead to:
+
+- a phone that doesn't boot, boots over and over or only starts in fastboot
+- the loss of everything on internal storage, for example by wiping data or a
+  failed decryption
+- backups that are incomplete or can't be restored
+
+I'm not responsible for bricked phones, lost data or any other damage that comes
+from using it. It comes without any warranty.
+
+Before you start:
+
+- copy everything you can't lose to another device; a backup on the phone itself
+  is not enough
+- keep the `vendor_boot.img` of a build with the ROM's own recovery at hand. It
+  has to be the same build, flashing it from fastboot brings that recovery back
+
+### Updating the prebuilt
+
+Only when TWRP's source or its device tree changes. Sync and build TWRP as the
+README of its device tree tells, in `../twrp` next to this source and in a shell
+of its own. Then, in this source:
+
+```sh
+device/xiaomi/redwood/prebuilts/twrp/update.sh # [<TWRP source>] if it's elsewhere
+```
+
+Build the ROM, check that TWRP starts and decrypts, and commit `prebuilts/twrp`.

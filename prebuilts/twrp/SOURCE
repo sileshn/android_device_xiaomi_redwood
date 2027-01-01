@@ -1,0 +1,6 @@
+vendor_ramdisk.cpio.xz and mktwrp.py, built 2027-01-01 07:27 UTC from:
+
+TWRP         https://github.com/TWRP-Test/platform_manifest_twrp_aosp, twrp-16.0
+             bootable/recovery 06dee2564f56ed0ab319686dfd3302d8ed06276d
+Device tree  https://github.com/sileshn/android_device_xiaomi_redwood-twrp, twrp-16.0
+             898871e8d928595f58105c8e385abe66f087fa0a
