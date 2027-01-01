@@ -170,8 +170,8 @@ mka bacon
 ```
 
 - Export `TWRP_SRC` with the full path if the TWRP source isn't in `../twrp`.
-- This needs `build/make` from `sileshn/android_build`, for
-  `BOARD_VENDOR_BOOT_RECOVERY_COMMAND`.
+- This needs `build/make` from [android_build](https://github.com/sileshn/android_build/tree/lineage-24.0),
+  for `BOARD_VENDOR_BOOT_RECOVERY_COMMAND`.
 
 To put TWRP into the `vendor_boot.img` of a ROM that's already built, see the
-README of the TWRP device tree.
+README of the [TWRP device tree](https://github.com/sileshn/android_device_xiaomi_redwood-twrp).
