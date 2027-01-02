@@ -1,0 +1,7 @@
+skyward.cpio.xz, built 2027-01-02 11:41 UTC from:
+
+Skyward      https://github.com/sileshn/skyward, redwood
+             0.7.0, git tree 1f449b114135cc9de9bbeb179b60d9f37afa8600
+
+The commit with that tree: git log --format='%H %T' | grep <tree>
+Skyward is under the AGPL-3.0, its source is what the link above leads to.

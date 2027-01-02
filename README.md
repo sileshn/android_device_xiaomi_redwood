@@ -123,9 +123,68 @@ With root built in:
 - Just install a KernelSU manager app (e.g. the official KernelSU manager,
   KernelSU Next, KowSU or MidoriSU) to grant root and manage modules.
 
-## TWRP
+## Recovery
 
-<img src="https://raw.githubusercontent.com/sileshn/android_device_xiaomi_redwood-twrp/twrp-16.0/images/twrp.gif" alt="The pages of TWRP on redwood" width="270">
+Redwood has no recovery partition, its recovery is in `vendor_boot`. Export
+`REDWOOD_RECOVERY` to choose the one the ROM has there, so it's in the zip and
+stays after each update:
+
+`REDWOOD_RECOVERY`  | Recovery
+:-------------------|:-------------------------
+`lineage` (default) | The ROM's own
+`twrp`              | TWRP
+`skyward`           | Skyward
+
+```sh
+. build/envsetup.sh
+export REDWOOD_RECOVERY=skyward
+breakfast redwood
+mka bacon
+```
+
+For TWRP and Skyward, `build/make` needs this commit, which stock LineageOS
+doesn't have:
+[core: Let a board replace the recovery files in vendor_boot](https://github.com/sileshn/android_build/commit/635cd27c559652b097691a8c3411711087c483c1)
+
+Both are prebuilt in `prebuilts`, so their source isn't needed. `SOURCE` in each
+folder tells what it was built from.
+
+With either, anyone who has the phone and a cable gets a root shell over adb
+while it's in recovery.
+
+### Disclaimer
+
+**You use TWRP and Skyward at your own risk.** Flashing a recovery, and what you
+do in it, can go wrong. Among other things it can lead to:
+
+- a phone that doesn't boot, boots over and over or only starts in fastboot
+- the loss of everything on internal storage, for example by wiping data or a
+  failed decryption
+- backups that are incomplete or can't be restored
+
+I'm not responsible for bricked phones, lost data or any other damage that comes
+from using them. They come without any warranty.
+
+Before you start:
+
+- copy everything you can't lose to another device; a backup on the phone itself
+  is not enough
+- keep the `vendor_boot.img` of a build with the ROM's own recovery at hand. It
+  has to be the same build, flashing it from fastboot brings that recovery back
+
+### TWRP and Skyward
+
+<table>
+<tr>
+<th width="50%">TWRP</th>
+<th width="50%">Skyward</th>
+</tr>
+<tr>
+<td align="center"><img src="https://raw.githubusercontent.com/sileshn/android_device_xiaomi_redwood-twrp/twrp-16.0/images/twrp.gif" alt="The pages of TWRP on redwood" width="270"></td>
+<td align="center"><img src="https://raw.githubusercontent.com/sileshn/skyward/redwood/assets/redwood.gif" alt="The pages of Skyward on redwood" width="270"></td>
+</tr>
+<tr>
+<td valign="top">
 
 Built from
 [TWRP-Test](https://github.com/TWRP-Test/platform_manifest_twrp_aosp)'s
@@ -137,46 +196,27 @@ Built from
 - `adb reboot sideload` and `adb reboot sideload-auto-reboot` go straight to the
   sideload
 
-The ROM's own recovery is built by default. Export `TARGET_USES_TWRP=true` to
-have TWRP in `vendor_boot` instead, so it's in the zip and stays after each
-update:
+Source: [device tree](https://github.com/sileshn/android_device_xiaomi_redwood-twrp)
 
-```sh
-. build/envsetup.sh
-export TARGET_USES_TWRP=true
-breakfast redwood
-mka bacon
-```
+</td>
+<td valign="top">
 
-`build/make` needs this commit, which stock LineageOS doesn't have:
-[core: Let a board replace the recovery files in vendor_boot](https://github.com/sileshn/android_build/commit/635cd27c559652b097691a8c3411711087c483c1)
+[Skyward](https://github.com/kirklin/skyward) is a recovery written in Rust. Its
+port to redwood is **experimental but stable**.
 
-TWRP is prebuilt in `prebuilts/twrp`, so its source isn't needed. `SOURCE` there
-tells what it was built from. To put TWRP into the `vendor_boot.img` of a ROM
-that's already built, see the README of the
-[TWRP device tree](https://github.com/sileshn/android_device_xiaomi_redwood-twrp).
+- Works: decryption, touch, Wi-Fi, vibration, adb, and installing a ROM from the
+  phone and by sideload
+- Not tried yet: backup and restore, USB drives, file transfer and the 5.4 kernel
+- adb can be turned off in its settings
+- Please report problems with it here, not to Skyward's own project
 
-### Disclaimer
+Source: [redwood's port](https://github.com/sileshn/skyward)
 
-**You use TWRP at your own risk.** Flashing a recovery, and what you
-do in it, can go wrong. Among other things it can lead to:
+</td>
+</tr>
+</table>
 
-- a phone that doesn't boot, boots over and over or only starts in fastboot
-- the loss of everything on internal storage, for example by wiping data or a
-  failed decryption
-- backups that are incomplete or can't be restored
-
-I'm not responsible for bricked phones, lost data or any other damage that comes
-from using it. It comes without any warranty.
-
-Before you start:
-
-- copy everything you can't lose to another device; a backup on the phone itself
-  is not enough
-- keep the `vendor_boot.img` of a build with the ROM's own recovery at hand. It
-  has to be the same build, flashing it from fastboot brings that recovery back
-
-### Updating the prebuilt
+### Updating TWRP
 
 Only when TWRP's source or its device tree changes. Sync and build TWRP as the
 README of its device tree tells, in `../twrp` next to this source and in a shell
@@ -187,3 +227,40 @@ device/xiaomi/redwood/prebuilts/twrp/update.sh # [<TWRP source>] if it's elsewhe
 ```
 
 Build the ROM, check that TWRP starts and decrypts, and commit `prebuilts/twrp`.
+To put TWRP into the `vendor_boot.img` of a ROM that's already built, see the
+README of its device tree.
+
+### Updating Skyward
+
+The prebuilt Skyward is only updated for a new
+[release](https://github.com/kirklin/skyward/releases) of Skyward or for a bug
+fix, not for each commit there. Its page in Settings can't update it on redwood:
+it's part of `vendor_boot`, so it comes with the ROM.
+
+1. In the `redwood` branch of
+   [its source](https://github.com/sileshn/skyward), in `../skyward` next to this
+   source, merge the release and run the tests. For a single fix, use
+   `git cherry-pick -x <commit>` instead of the merge:
+
+   ```sh
+   git remote add upstream https://github.com/kirklin/skyward # only once
+   git fetch upstream --tags
+   git merge <tag of the release>
+   cargo test --locked --workspace
+   ```
+
+2. Build it into this tree. The script needs rustup, cargo-ndk and the Android
+   NDK, see "Building" in Skyward's README. It refuses a source with changes that
+   aren't committed:
+
+   ```sh
+   device/xiaomi/redwood/prebuilts/skyward/update.sh # [<Skyward source>] if it's elsewhere
+   ```
+
+3. Build the ROM with `REDWOOD_RECOVERY=skyward` and flash only its
+   `vendor_boot.img`, to the slot of a phone that runs the same build. Check that
+   Skyward starts, decrypts, reacts to touch and wakes its screen, and that Wi-Fi
+   and sideload work.
+
+4. Push Skyward's `redwood` branch and commit `prebuilts/skyward`. `SOURCE` in it
+   names the source it was built from, which has to be public.

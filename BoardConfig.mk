@@ -275,24 +275,35 @@ BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 
-# TWRP instead of the ROM's recovery in vendor_boot: off unless
-# TARGET_USES_TWRP=true is exported before lunch. It's prebuilt, see
-# prebuilts/twrp/update.sh.
-ifeq ($(strip $(TARGET_USES_TWRP)),)
-TARGET_USES_TWRP := false
+# The recovery in vendor_boot: lineage, the ROM's own, unless
+# REDWOOD_RECOVERY=twrp or skyward is exported before lunch. Those two are
+# prebuilt, see update.sh in prebuilts/twrp and prebuilts/skyward.
+REDWOOD_RECOVERY := $(strip $(REDWOOD_RECOVERY))
+ifeq ($(REDWOOD_RECOVERY),)
+REDWOOD_RECOVERY := lineage
 endif
-ifeq ($(filter true false,$(TARGET_USES_TWRP)),)
-$(error TARGET_USES_TWRP must be true or false, not "$(TARGET_USES_TWRP)")
+ifeq ($(filter lineage twrp skyward,$(REDWOOD_RECOVERY)),)
+$(error REDWOOD_RECOVERY must be lineage, twrp or skyward, not "$(REDWOOD_RECOVERY)")
 endif
-ifeq ($(TARGET_USES_TWRP),true)
+ifneq ($(REDWOOD_RECOVERY),lineage)
 ifeq ($(shell grep -c BOARD_VENDOR_BOOT_RECOVERY_COMMAND build/make/core/Makefile),0)
-$(error TARGET_USES_TWRP needs a commit in build/make, see the README)
+$(error REDWOOD_RECOVERY=$(REDWOOD_RECOVERY) needs a commit in build/make, see the README)
 endif
-REDWOOD_TWRP := $(DEVICE_PATH)/prebuilts/twrp
+REDWOOD_RECOVERY_PATH := $(DEVICE_PATH)/prebuilts/$(REDWOOD_RECOVERY)
 BOARD_VENDOR_BOOT_RECOVERY_COMMAND := XZ=prebuilts/build-tools/path/linux-x86/xz \
-    prebuilts/build-tools/path/linux-x86/python3 $(REDWOOD_TWRP)/mktwrp.py \
-    --ramdisk $(REDWOOD_TWRP)/vendor_ramdisk.cpio.xz --stage
-BOARD_VENDOR_BOOT_RECOVERY_DEPS := $(REDWOOD_TWRP)/mktwrp.py $(REDWOOD_TWRP)/vendor_ramdisk.cpio.xz
+    prebuilts/build-tools/path/linux-x86/python3
+endif
+ifeq ($(REDWOOD_RECOVERY),twrp)
+BOARD_VENDOR_BOOT_RECOVERY_COMMAND += $(REDWOOD_RECOVERY_PATH)/mktwrp.py \
+    --ramdisk $(REDWOOD_RECOVERY_PATH)/vendor_ramdisk.cpio.xz --stage
+BOARD_VENDOR_BOOT_RECOVERY_DEPS := $(REDWOOD_RECOVERY_PATH)/mktwrp.py \
+    $(REDWOOD_RECOVERY_PATH)/vendor_ramdisk.cpio.xz
+endif
+ifeq ($(REDWOOD_RECOVERY),skyward)
+BOARD_VENDOR_BOOT_RECOVERY_COMMAND += $(REDWOOD_RECOVERY_PATH)/mkskyward.py \
+    --files $(REDWOOD_RECOVERY_PATH)/skyward.cpio.xz
+BOARD_VENDOR_BOOT_RECOVERY_DEPS := $(REDWOOD_RECOVERY_PATH)/mkskyward.py \
+    $(REDWOOD_RECOVERY_PATH)/skyward.cpio.xz
 endif
 
 TARGET_USERIMAGES_USE_EXT4 := true
